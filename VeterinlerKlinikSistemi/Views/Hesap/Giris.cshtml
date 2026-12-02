@@ -1,0 +1,55 @@
+@model GirisGorunumModeli
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center py-3">
+    <div class="col-md-8 col-lg-5">
+        <div class="card auth-karti shadow-sm mx-auto">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="h4 fw-bold text-center mb-1">Hesabınıza Giriş Yapın</h2>
+                <p class="text-muted text-center small mb-4">
+                    Randevularınızı ve evcil hayvan kayıtlarınızı yönetin.
+                </p>
+
+                <form asp-action="Giris" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="DonusUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Eposta" class="form-label fw-semibold"></label>
+                        <input asp-for="Eposta" class="form-control" autocomplete="username" placeholder="ornek@sakarya.edu.tr" />
+                        <span asp-validation-for="Eposta" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Sifre" class="form-label fw-semibold"></label>
+                        <input asp-for="Sifre" class="form-control" autocomplete="current-password" placeholder="••••••" />
+                        <span asp-validation-for="Sifre" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="BeniHatirla" class="form-check-input" />
+                        <label asp-for="BeniHatirla" class="form-check-label small"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-vet w-100 py-2 fw-semibold">Giriş Yap</button>
+                </form>
+
+                <hr class="my-4" />
+
+                <p class="text-center small text-muted mb-0">
+                    Henüz hesabınız yok mu?
+                    <a asp-action="Kayit" class="fw-semibold text-decoration-none">Hemen Üye Olun</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

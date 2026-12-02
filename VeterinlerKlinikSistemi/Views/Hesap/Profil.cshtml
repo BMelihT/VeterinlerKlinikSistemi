@@ -1,0 +1,74 @@
+@model ProfilGorunumModeli
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <h2 class="h4 fw-bold mb-1">@Model.AdSoyad</h2>
+                        <span class="text-muted small">@Model.Eposta</span>
+                    </div>
+                    <div class="d-flex gap-1">
+                        @foreach (var rol in Model.Roller)
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                                @rol
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <hr />
+
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-4 text-muted">Telefon</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Telefon) ? "Belirtilmedi" : Model.Telefon)</dd>
+
+                    <dt class="col-sm-4 text-muted">Kayıt Tarihi</dt>
+                    <dd class="col-sm-8">@Model.KayitTarihi.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h3 class="h5 fw-bold mb-2">Yapay Zekâ Asistanı (MCP) API Anahtarı</h3>
+                <p class="text-muted small mb-3">
+                    Bu anahtar, yapay zekâ asistanlarının (VS Code, Claude Desktop, MCP Inspector) yalnızca
+                    <strong>sizin</strong> evcil hayvan ve randevu verilerinize yetkili erişim sağlaması için kullanılır.
+                </p>
+
+                <div class="input-group mb-3">
+                    <input id="mcpAnahtarInput" type="text" class="form-control font-monospace bg-light"
+                           value="@Model.McpApiAnahtari" readonly />
+                    <button type="button" class="btn btn-outline-vet" id="mcpKopyalaBtn">Kopyala</button>
+                </div>
+
+                <form asp-action="McpAnahtariYenile" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm"
+                            onclick="return confirm('Yeni bir MCP API anahtarı üretilecek ve eski anahtar geçersiz olacaktır. Devam edilsin mi?');">
+                        Anahtarı Yenile
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("mcpKopyalaBtn")?.addEventListener("click", async function () {
+            const input = document.getElementById("mcpAnahtarInput");
+            if (!input) return;
+            await navigator.clipboard.writeText(input.value);
+            this.textContent = "Kopyalandı!";
+            setTimeout(() => this.textContent = "Kopyala", 1800);
+        });
+    </script>
+}
+

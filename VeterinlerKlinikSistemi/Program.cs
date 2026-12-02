@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VeterinlerKlinikSistemi.Models.Varliklar;
 using VeterinlerKlinikSistemi.Veri;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,22 +12,48 @@ var baglantiCumlesi = builder.Configuration.GetConnectionString("VarsayilanBagla
 builder.Services.AddDbContext<UygulamaDbContext>(options =>
     options.UseSqlServer(baglantiCumlesi));
 
-// Add services to the container.
+// ASP.NET Core Identity ve Rol Bazlı Yetkilendirme
+builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
+{
+    // Ödev şartı gereği varsayılan Admin şifresi "sau" desteklenir
+    options.Password.RequiredLength = 3;
+    options.Password.RequireDigit = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+
+    options.User.RequireUniqueEmail = true;
+    options.SignIn.RequireConfirmedAccount = false;
+})
+.AddEntityFrameworkStores<UygulamaDbContext>()
+.AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.LogoutPath = "/Hesap/Cikis";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+    options.SlidingExpiration = true;
+    options.ExpireTimeSpan = TimeSpan.FromHours(12);
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Varsayılan roller ve başlangıç verileri
+await VeriTohumlayici.YukleAsync(app.Services);
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -34,6 +62,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

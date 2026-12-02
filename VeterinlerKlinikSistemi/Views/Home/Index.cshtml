@@ -1,8 +1,92 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero-bolumu p-4 p-md-5 mb-4 shadow">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge bg-light text-dark mb-3 px-3 py-2 rounded-pill">
+                Çoklu Klinik &bull; Randevu &bull; Aşı ve Hasta Takibi
+            </span>
+            <h1 class="display-6 fw-bold mb-3">
+                Evcil Dostlarınız İçin Modern Veteriner Kliniği Yönetim Sistemi
+            </h1>
+            <p class="lead mb-4 opacity-90">
+                Veteriner kliniklerini, uzman hekimleri, evcil hayvanlarınızın aşı takvimini ve randevularınızı
+                tek bir platform üzerinden kolayca yönetin.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Hesap" asp-action="Profil" class="btn btn-light text-dark fw-semibold px-4">
+                        Profilimi Görüntüle
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-light text-dark fw-semibold px-4">
+                        Hemen Üye Ol
+                    </a>
+                    <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-light px-4">
+                        Giriş Yap
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white text-dark rounded-4 p-4 shadow-sm">
+                <h6 class="text-uppercase text-muted fw-bold small mb-3">Sistem Rolleri</h6>
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <span class="badge bg-warning text-dark me-2">Admin</span>
+                        Klinik, hizmet, hekim ve rapor yönetimi
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-info text-dark me-2">Veteriner</span>
+                        Randevu onay/red, muayene notu ve aşı kaydı
+                    </li>
+                    <li>
+                        <span class="badge bg-success me-2">Üye</span>
+                        Evcil hayvan kaydı, randevu alma ve aşı takibi
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card ozellik-karti shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-bold text-dark">Klinik ve Hizmet Ağı</h5>
+                <p class="card-text text-muted mb-0">
+                    Farklı veteriner kliniklerinin çalışma saatlerini, muayene, aşı, cerrahi ve bakım hizmetlerini
+                    süre ve ücret detaylarıyla inceleyin.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card ozellik-karti shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-bold text-dark">Çakışmasız Randevu Takibi</h5>
+                <p class="card-text text-muted mb-0">
+                    Hekimlerin uzmanlık alanları ve müsaitlik saatlerine göre hizmet süresi dikkate alınarak
+                    güvenli randevu oluşturun.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card ozellik-karti shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-bold text-dark">Aşı Geçmişi ve Yapay Zekâ (MCP)</h5>
+                <p class="card-text text-muted mb-0">
+                    Evcil hayvanınızın geçmiş ve yaklaşan aşılarını takip edin; kişisel MCP anahtarınızla
+                    yapay zekâ asistanından doğrudan sorgulayın.
+                </p>
+            </div>
+        </div>
+    </div>
 </div>
