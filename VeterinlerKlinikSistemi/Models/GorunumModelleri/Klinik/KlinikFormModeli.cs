@@ -49,3 +49,4 @@ namespace VeterinlerKlinikSistemi.Models.GorunumModelleri.Klinik
         }
     }
 }
+

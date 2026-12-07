@@ -36,3 +36,4 @@ namespace VeterinlerKlinikSistemi.Models.GorunumModelleri.Hizmet
         public List<SelectListItem> Klinikler { get; set; } = new();
     }
 }
+
