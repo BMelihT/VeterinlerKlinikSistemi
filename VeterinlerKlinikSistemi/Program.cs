@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinlerKlinikSistemi.Models.Varliklar;
+using VeterinlerKlinikSistemi.Servisler.Arayuzler;
+using VeterinlerKlinikSistemi.Servisler.Uygulamalar;
 using VeterinlerKlinikSistemi.Veri;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,6 +39,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ExpireTimeSpan = TimeSpan.FromHours(12);
 });
 
+builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

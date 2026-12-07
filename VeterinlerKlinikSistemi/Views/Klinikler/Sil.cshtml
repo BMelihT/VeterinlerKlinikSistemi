@@ -1,0 +1,37 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h4 fw-bold text-danger mb-2">Kliniği Silmek İstediğinize Emin Misiniz?</h1>
+                <p class="text-muted small mb-4">
+                    Bu işlem geri alınamaz. Kliniğe bağlı veteriner veya randevu kayıtları varsa silme işlemi engellenir.
+                </p>
+
+                <dl class="row small bg-light rounded-3 p-3 mb-4">
+                    <dt class="col-sm-4 text-muted">Klinik Adı</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.Ad</dd>
+
+                    <dt class="col-sm-4 text-muted">Adres</dt>
+                    <dd class="col-sm-8">@Model.Adres</dd>
+
+                    <dt class="col-sm-4 text-muted">Çalışma Saatleri</dt>
+                    <dd class="col-sm-8">@Model.AcilisSaati.ToString("HH:mm") - @Model.KapanisSaati.ToString("HH:mm")</dd>
+
+                    <dt class="col-sm-4 text-muted">Bağlı Kayıtlar</dt>
+                    <dd class="col-sm-8">@Model.Hizmetler.Count hizmet, @Model.Veterinerler.Count veteriner</dd>
+                </dl>
+
+                <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger px-4 fw-semibold">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

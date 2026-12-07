@@ -1,0 +1,66 @@
+@model HizmetFormModeli
+@{
+    ViewData["Title"] = "Hizmet Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-1">Hizmet Bilgilerini Düzenle</h1>
+                <p class="text-muted small mb-4">Hizmet süresi, ücreti veya aktiflik durumunu güncelleyebilirsiniz.</p>
+
+                <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="KlinikId" class="form-label fw-semibold"></label>
+                        <select asp-for="KlinikId" asp-items="Model.Klinikler" class="form-select"></select>
+                        <span asp-validation-for="KlinikId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ad" class="form-label fw-semibold"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Aciklama" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="SureDakika" class="form-label fw-semibold"></label>
+                            <input asp-for="SureDakika" type="number" min="5" max="480" class="form-control" />
+                            <span asp-validation-for="SureDakika" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Ucret" class="form-label fw-semibold"></label>
+                            <input asp-for="Ucret" type="number" step="0.01" min="0" class="form-control" />
+                            <span asp-validation-for="Ucret" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="AktifMi" class="form-check-input" />
+                        <label asp-for="AktifMi" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-vet px-4 fw-semibold">Güncelle</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
