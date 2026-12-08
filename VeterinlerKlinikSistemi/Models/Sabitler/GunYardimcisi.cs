@@ -28,3 +28,4 @@ namespace VeterinlerKlinikSistemi.Models.Sabitler
         public static int SiraNo(DayOfWeek gun) => gun == DayOfWeek.Sunday ? 7 : (int)gun;
     }
 }
+

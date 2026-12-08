@@ -36,3 +36,4 @@ namespace VeterinlerKlinikSistemi.Models.GorunumModelleri.Veteriner
         }
     }
 }
+

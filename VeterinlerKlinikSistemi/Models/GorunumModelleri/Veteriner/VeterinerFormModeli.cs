@@ -48,3 +48,4 @@ namespace VeterinlerKlinikSistemi.Models.GorunumModelleri.Veteriner
         public List<HizmetSecenekModeli> TumHizmetler { get; set; } = new();
     }
 }
+

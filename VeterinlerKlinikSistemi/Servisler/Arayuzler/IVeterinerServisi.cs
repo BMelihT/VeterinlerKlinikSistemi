@@ -31,3 +31,4 @@ namespace VeterinlerKlinikSistemi.Servisler.Arayuzler
         Task<List<Kullanici>> EslestirilebilirKullanicilariGetirAsync(int? haricVeterinerId = null);
     }
 }
+
