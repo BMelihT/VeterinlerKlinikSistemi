@@ -40,6 +40,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
+builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

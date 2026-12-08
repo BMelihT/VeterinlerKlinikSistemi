@@ -1,0 +1,80 @@
+@model VeterinerFormModeli
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="KlinikId" class="form-label fw-semibold"></label>
+        <select asp-for="KlinikId" asp-items="Model.Klinikler" id="klinikSecim" class="form-select">
+            <option value="">-- Klinik Seçiniz --</option>
+        </select>
+        <span asp-validation-for="KlinikId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="KullaniciId" class="form-label fw-semibold"></label>
+        <select asp-for="KullaniciId" asp-items="Model.Kullanicilar" class="form-select">
+            <option value="">-- Hesap Bağlama (İsteğe Bağlı) --</option>
+        </select>
+        <div class="form-text">Bağlanan kullanıcıya otomatik <strong>Veteriner</strong> rolü atanır.</div>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="AdSoyad" class="form-label fw-semibold"></label>
+    <input asp-for="AdSoyad" class="form-control" placeholder="Örn: Vet. Hek. Ayşe Yılmaz" />
+    <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="UzmanlikAlanlari" class="form-label fw-semibold"></label>
+    <input asp-for="UzmanlikAlanlari" class="form-control" placeholder="Örn: Küçük Hayvan, Cerrahi, Dermatoloji" />
+    <div class="form-text">Birden fazla uzmanlık alanını virgülle ayırarak yazabilirsiniz.</div>
+    <span asp-validation-for="UzmanlikAlanlari" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Biyografi" class="form-label fw-semibold"></label>
+    <textarea asp-for="Biyografi" class="form-control" rows="3" placeholder="Deneyim ve eğitim bilgileri (isteğe bağlı)"></textarea>
+    <span asp-validation-for="Biyografi" class="text-danger small"></span>
+</div>
+
+<div class="mb-4">
+    <label class="form-label fw-semibold d-block">Verebildiği Hizmetler</label>
+    <div id="hizmetListesiAlani" class="border rounded-3 p-3 bg-light">
+        @if (!Model.TumHizmetler.Any())
+        {
+            <span class="text-muted small">Sistemde kayıtlı hizmet bulunmuyor.</span>
+        }
+        else
+        {
+            <div id="hizmetBosUyari" class="text-muted small d-none">
+                Önce bir klinik seçiniz veya seçilen kliniğe hizmet ekleyiniz.
+            </div>
+            <div class="row g-2">
+                @foreach (var hizmet in Model.TumHizmetler)
+                {
+                    var seciliMi = Model.SeciliHizmetIdleri.Contains(hizmet.Id);
+                    <div class="col-md-6 hizmet-secenek" data-klinik-id="@hizmet.KlinikId">
+                        <div class="form-check bg-white border rounded-2 p-2 ps-4">
+                            <input class="form-check-input hizmet-checkbox"
+                                   type="checkbox"
+                                   name="SeciliHizmetIdleri"
+                                   value="@hizmet.Id"
+                                   id="hizmet_@hizmet.Id"
+                                   @(seciliMi ? "checked" : null) />
+                            <label class="form-check-label small d-block" for="hizmet_@hizmet.Id">
+                                <span class="fw-semibold">@hizmet.Ad</span>
+                                <span class="text-muted d-block">@hizmet.SureDakika dk &bull; @hizmet.Ucret.ToString("N2") TL</span>
+                            </label>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<div class="form-check mb-4">
+    <input asp-for="AktifMi" class="form-check-input" />
+    <label asp-for="AktifMi" class="form-check-label"></label>
+</div>

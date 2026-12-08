@@ -1,0 +1,117 @@
+@model MusaitlikYonetimModeli
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri - " + Model.VeterinerAdSoyad;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Müsaitlik Saatleri Yönetimi</h1>
+        <p class="text-muted small mb-0">
+            <strong>@Model.VeterinerAdSoyad</strong> &bull; @Model.KlinikAd
+            (Klinik çalışma saatleri: @Model.KlinikAcilisSaati.ToString("HH:mm") - @Model.KlinikKapanisSaati.ToString("HH:mm"))
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Detay" asp-route-id="@Model.VeterinerId" class="btn btn-outline-secondary btn-sm">Hekim Profili</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Tüm Hekimler</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Yeni Müsaitlik Aralığı Ekle</h2>
+
+                <form asp-action="MusaitlikEkle" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="VeterinerId" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Gun" class="form-label fw-semibold"></label>
+                        <select asp-for="Gun" class="form-select">
+                            @foreach (var gun in GunYardimcisi.HaftaSirasi)
+                            {
+                                <option value="@gun">@GunYardimcisi.TurkceAd(gun)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Gun" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label asp-for="BaslangicSaati" class="form-label fw-semibold"></label>
+                            <input asp-for="BaslangicSaati" type="time" class="form-control" />
+                            <span asp-validation-for="BaslangicSaati" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="BitisSaati" class="form-label fw-semibold"></label>
+                            <input asp-for="BitisSaati" type="time" class="form-control" />
+                            <span asp-validation-for="BitisSaati" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-vet w-100 fw-semibold">+ Müsaitlik Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Tanımlı Haftalık Müsaitlikler</h2>
+                @if (!Model.MevcutMusaitlikler.Any())
+                {
+                    <div class="alert alert-warning small mb-0">
+                        Henüz müsaitlik saati tanımlanmamış. Hayvan sahipleri yalnızca tanımlı müsaitlik aralıklarına randevu alabilir.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Gün</th>
+                                    <th>Saat Aralığı</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var kayit in Model.MevcutMusaitlikler)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@GunYardimcisi.TurkceAd(kayit.Gun)</td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border px-2 py-1">
+                                                @kayit.BaslangicSaati.ToString("HH:mm") - @kayit.BitisSaati.ToString("HH:mm")
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="musaitlikId" value="@kayit.Id" />
+                                                <input type="hidden" name="veterinerId" value="@Model.VeterinerId" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                        onclick="return confirm('Bu müsaitlik aralığını silmek istiyor musunuz?');">
+                                                    Sil
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,66 @@
+@model VeterinerFormModeli
+@{
+    ViewData["Title"] = "Veteriner Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <h1 class="h4 fw-bold mb-1">Veteriner Hekim Düzenle</h1>
+                        <p class="text-muted small mb-0">Hekim profilini ve verebildiği hizmetleri güncelleyebilirsiniz.</p>
+                    </div>
+                    <a asp-action="Musaitlikler" asp-route-id="@Model.Id" class="btn btn-outline-success btn-sm">
+                        Müsaitlik Saatlerini Yönet
+                    </a>
+                </div>
+
+                <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <partial name="_VeterinerFormIcerigi" model="Model" />
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-vet px-4 fw-semibold">Güncelle</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const klinikSelect = document.getElementById("klinikSecim");
+            const secenekler = document.querySelectorAll(".hizmet-secenek");
+            const bosUyari = document.getElementById("hizmetBosUyari");
+
+            function hizmetleriFiltrele() {
+                const seciliKlinik = klinikSelect ? klinikSelect.value : "";
+                let gorunen = 0;
+
+                secenekler.forEach(el => {
+                    const uyumlu = seciliKlinik !== "" && el.dataset.klinikId === seciliKlinik;
+                    el.classList.toggle("d-none", !uyumlu);
+                    const cb = el.querySelector(".hizmet-checkbox");
+                    if (!uyumlu && cb) cb.checked = false;
+                    if (uyumlu) gorunen++;
+                });
+
+                if (bosUyari) {
+                    bosUyari.classList.toggle("d-none", gorunen > 0);
+                }
+            }
+
+            if (klinikSelect) {
+                klinikSelect.addEventListener("change", hizmetleriFiltrele);
+                hizmetleriFiltrele();
+            }
+        })();
+    </script>
+}

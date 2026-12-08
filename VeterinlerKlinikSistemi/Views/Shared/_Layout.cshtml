@@ -32,6 +32,9 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+                        </li>
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
@@ -44,7 +47,9 @@
                             else if (User.IsInRole(Roller.Veteriner))
                             {
                                 <li class="nav-item">
-                                    <span class="nav-link text-info fw-semibold">Hekim Paneli</span>
+                                    <a class="nav-link text-info fw-semibold" asp-controller="Veterinerler" asp-action="BenimMusaitliklerim">
+                                        Müsaitlik Saatlerim
+                                    </a>
                                 </li>
                             }
                             else if (User.IsInRole(Roller.Uye))

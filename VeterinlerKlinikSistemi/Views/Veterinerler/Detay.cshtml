@@ -1,0 +1,126 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var adminMi = User.IsInRole(Roller.Admin);
+    var musaitlikler = ViewBag.Musaitlikler as List<VeterinerMusaitlik> ?? new List<VeterinerMusaitlik>();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="h3 fw-bold mb-0">@Model.AdSoyad</h1>
+            @if (Model.AktifMi)
+            {
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Aktif</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary-subtle text-secondary border">Pasif</span>
+            }
+        </div>
+        <p class="text-muted small mb-0">
+            <a asp-controller="Klinikler" asp-action="Detay" asp-route-id="@Model.KlinikId" class="text-decoration-none">
+                @Model.Klinik.Ad
+            </a>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hekimlere Dön</a>
+        @if (adminMi)
+        {
+            <a asp-action="Musaitlikler" asp-route-id="@Model.Id" class="btn btn-vet btn-sm">Müsaitlik Yönetimi</a>
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Uzmanlık ve Profil</h2>
+                <div class="mb-3">
+                    @foreach (var etiket in Model.UzmanlikAlanlari.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        <span class="badge bg-light text-dark border me-1 mb-1 px-2 py-1">@etiket</span>
+                    }
+                </div>
+                <p class="small text-muted mb-3">
+                    @(string.IsNullOrWhiteSpace(Model.Biyografi) ? "Biyografi bilgisi eklenmemiş." : Model.Biyografi)
+                </p>
+                <hr />
+                <div class="small">
+                    <div><strong>Klinik Çalışma Saatleri:</strong> @Model.Klinik.AcilisSaati.ToString("HH:mm") - @Model.Klinik.KapanisSaati.ToString("HH:mm")</div>
+                    @if (adminMi && Model.Kullanici is not null)
+                    {
+                        <div class="mt-1"><strong>Bağlı Hesap:</strong> @Model.Kullanici.Email</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Haftalık Müsaitlik Saatleri</h2>
+                @if (!musaitlikler.Any())
+                {
+                    <p class="text-muted small mb-0">Henüz müsaitlik saati tanımlanmamış.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var m in musaitlikler)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">@GunYardimcisi.TurkceAd(m.Gun)</span>
+                                <span class="badge bg-light text-dark border">@m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Verebildiği Hizmetler</h2>
+                @if (!Model.VeterinerHizmetleri.Any())
+                {
+                    <p class="text-muted small mb-0">Bu hekim için henüz hizmet eşleştirmesi yapılmamış.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Hizmet Adı</th>
+                                    <th>Süre</th>
+                                    <th>Ücret</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var vh in Model.VeterinerHizmetleri.OrderBy(x => x.Hizmet.Ad))
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@vh.Hizmet.Ad</div>
+                                            @if (!string.IsNullOrWhiteSpace(vh.Hizmet.Aciklama))
+                                            {
+                                                <div class="text-muted">@vh.Hizmet.Aciklama</div>
+                                            }
+                                        </td>
+                                        <td>@vh.Hizmet.SureDakika dk</td>
+                                        <td class="fw-semibold">@vh.Hizmet.Ucret.ToString("N2") TL</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

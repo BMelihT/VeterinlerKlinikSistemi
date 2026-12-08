@@ -1,0 +1,37 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veteriner Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h4 fw-bold text-danger mb-2">Veteriner Hekimi Silmek İstediğinize Emin Misiniz?</h1>
+                <p class="text-muted small mb-4">
+                    Hekime ait randevu kayıtları varsa silme işlemi engellenir; bunun yerine hekimi pasif duruma alabilirsiniz.
+                </p>
+
+                <dl class="row small bg-light rounded-3 p-3 mb-4">
+                    <dt class="col-sm-4 text-muted">Ad Soyad</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.AdSoyad</dd>
+
+                    <dt class="col-sm-4 text-muted">Klinik</dt>
+                    <dd class="col-sm-8">@Model.Klinik.Ad</dd>
+
+                    <dt class="col-sm-4 text-muted">Uzmanlık</dt>
+                    <dd class="col-sm-8">@Model.UzmanlikAlanlari</dd>
+
+                    <dt class="col-sm-4 text-muted">Eşleşen Kayıtlar</dt>
+                    <dd class="col-sm-8">@Model.VeterinerHizmetleri.Count hizmet, @Model.Musaitlikler.Count müsaitlik aralığı</dd>
+                </dl>
+
+                <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger px-4 fw-semibold">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

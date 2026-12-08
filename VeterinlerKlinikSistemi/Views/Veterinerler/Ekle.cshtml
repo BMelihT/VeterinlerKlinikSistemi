@@ -1,0 +1,58 @@
+@model VeterinerFormModeli
+@{
+    ViewData["Title"] = "Yeni Veteriner Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-1">Yeni Veteriner Hekim Ekle</h1>
+                <p class="text-muted small mb-4">Hekimin görev yapacağı kliniği, uzmanlık alanlarını ve verebildiği hizmetleri belirleyin.</p>
+
+                <form asp-action="Ekle" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <partial name="_VeterinerFormIcerigi" model="Model" />
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-vet px-4 fw-semibold">Kaydet ve Müsaitlik Tanımla</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const klinikSelect = document.getElementById("klinikSecim");
+            const secenekler = document.querySelectorAll(".hizmet-secenek");
+            const bosUyari = document.getElementById("hizmetBosUyari");
+
+            function hizmetleriFiltrele() {
+                const seciliKlinik = klinikSelect ? klinikSelect.value : "";
+                let gorunen = 0;
+
+                secenekler.forEach(el => {
+                    const uyumlu = seciliKlinik !== "" && el.dataset.klinikId === seciliKlinik;
+                    el.classList.toggle("d-none", !uyumlu);
+                    const cb = el.querySelector(".hizmet-checkbox");
+                    if (!uyumlu && cb) cb.checked = false;
+                    if (uyumlu) gorunen++;
+                });
+
+                if (bosUyari) {
+                    bosUyari.classList.toggle("d-none", gorunen > 0);
+                }
+            }
+
+            if (klinikSelect) {
+                klinikSelect.addEventListener("change", hizmetleriFiltrele);
+                hizmetleriFiltrele();
+            }
+        })();
+    </script>
+}
