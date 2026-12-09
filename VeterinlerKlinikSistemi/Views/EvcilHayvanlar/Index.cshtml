@@ -1,0 +1,115 @@
+@model List<EvcilHayvan>
+@{
+    var uyeMi = User.IsInRole(Roller.Uye);
+    var duzenleyebilirMi = User.IsInRole(Roller.Admin) || uyeMi;
+    var asiEkleyebilirMi = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    ViewData["Title"] = uyeMi ? "Evcil Hayvanlarım" : "Evcil Hayvanlar";
+    string? arama = ViewBag.Arama;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">@ViewData["Title"]</h1>
+        <p class="text-muted small mb-0">
+            @(uyeMi
+                ? "Kayıtlı evcil dostlarınızın profil, kilo ve aşı geçmişi bilgileri."
+                : "Sistemde kayıtlı tüm evcil hayvanlar ve sahiplik bilgileri.")
+        </p>
+    </div>
+    @if (duzenleyebilirMi)
+    {
+        <a asp-action="Ekle" class="btn btn-vet fw-semibold">+ Yeni Evcil Hayvan Ekle</a>
+    }
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <input type="text" name="arama" value="@arama" class="form-control form-control-sm"
+                       placeholder="Hayvan adı, tür, ırk veya sahip adına göre ara..." />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-vet btn-sm flex-grow-1">Ara</button>
+                @if (!string.IsNullOrWhiteSpace(arama))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Temizle</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info shadow-sm">
+        Henüz kayıtlı evcil hayvan bulunmuyor.
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var hayvan in Model)
+        {
+            var yaklasanAsiSayisi = hayvan.AsiKayitlari.Count(a =>
+                a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value >= DateOnly.FromDateTime(DateTime.Today));
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card ozellik-karti shadow-sm h-100 overflow-hidden">
+                    @if (!string.IsNullOrWhiteSpace(hayvan.FotografYolu))
+                    {
+                        <img src="@hayvan.FotografYolu" alt="@hayvan.Ad"
+                             class="card-img-top object-fit-cover" style="height: 190px;" />
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center border-bottom" style="height: 140px;">
+                            <span class="badge bg-white text-dark border px-3 py-2 fs-6">@hayvan.Tur &bull; @hayvan.Irk</span>
+                        </div>
+                    }
+
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="card-title fw-bold mb-0">@hayvan.Ad</h5>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">@hayvan.Tur</span>
+                        </div>
+
+                        <ul class="list-unstyled small text-muted mb-3">
+                            <li><strong>Irk:</strong> @hayvan.Irk</li>
+                            <li><strong>Doğum Tarihi:</strong> @hayvan.DogumTarihi.ToString("dd.MM.yyyy")</li>
+                            <li><strong>Kilo:</strong> @hayvan.Kilo.ToString("N2") kg</li>
+                            @if (!uyeMi)
+                            {
+                                <li><strong>Sahibi:</strong> @hayvan.Sahip.AdSoyad</li>
+                            }
+                        </ul>
+
+                        <div class="mb-3">
+                            <span class="badge bg-light text-dark border me-1">@hayvan.AsiKayitlari.Count Aşı Kaydı</span>
+                            @if (yaklasanAsiSayisi > 0)
+                            {
+                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle">
+                                    @yaklasanAsiSayisi Yaklaşan Aşı
+                                </span>
+                            }
+                        </div>
+
+                        <div class="mt-auto d-flex flex-wrap gap-2">
+                            <a asp-action="Detay" asp-route-id="@hayvan.Id" class="btn btn-outline-vet btn-sm">Detay & Aşılar</a>
+                            @if (asiEkleyebilirMi)
+                            {
+                                <a asp-controller="Asilar" asp-action="Ekle" asp-route-evcilHayvanId="@hayvan.Id"
+                                   class="btn btn-outline-success btn-sm">+ Aşı Ekle</a>
+                            }
+                            @if (duzenleyebilirMi)
+                            {
+                                <a asp-action="Duzenle" asp-route-id="@hayvan.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                <a asp-action="Sil" asp-route-id="@hayvan.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

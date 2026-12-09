@@ -1,0 +1,69 @@
+@model AsiKaydiFormModeli
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-1">Aşı Kaydını Düzenle</h1>
+                <p class="text-muted small mb-4">Aşı bilgilerini veya bir sonraki doz tarihini güncelleyebilirsiniz.</p>
+
+                <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label fw-semibold"></label>
+                        <select asp-for="EvcilHayvanId" asp-items="Model.EvcilHayvanlar" class="form-select"></select>
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AsiAdi" class="form-label fw-semibold"></label>
+                        <input asp-for="AsiAdi" class="form-control" />
+                        <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="YapildigiTarih" class="form-label fw-semibold"></label>
+                            <input asp-for="YapildigiTarih" type="date" class="form-control" />
+                            <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="SonrakiDozTarihi" class="form-label fw-semibold"></label>
+                            <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="VeterinerId" class="form-label fw-semibold"></label>
+                        <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select">
+                            <option value="">-- Hekim Seçiniz (İsteğe Bağlı) --</option>
+                        </select>
+                        <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Notlar" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Notlar" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Notlar" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-vet px-4 fw-semibold">Güncelle</button>
+                        <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

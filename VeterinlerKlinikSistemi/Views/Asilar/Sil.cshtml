@@ -1,0 +1,37 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h4 fw-bold text-danger mb-2">Aşı Kaydını Silmek İstediğinize Emin Misiniz?</h1>
+                <p class="text-muted small mb-4">Bu işlem geri alınamaz.</p>
+
+                <dl class="row small bg-light rounded-3 p-3 mb-4">
+                    <dt class="col-sm-4 text-muted">Evcil Hayvan</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.EvcilHayvan.Ad (@Model.EvcilHayvan.Sahip.AdSoyad)</dd>
+
+                    <dt class="col-sm-4 text-muted">Aşı Adı</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.AsiAdi</dd>
+
+                    <dt class="col-sm-4 text-muted">Yapıldığı Tarih</dt>
+                    <dd class="col-sm-8">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+
+                    <dt class="col-sm-4 text-muted">Sonraki Doz</dt>
+                    <dd class="col-sm-8">
+                        @(Model.SonrakiDozTarihi.HasValue ? Model.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "-")
+                    </dd>
+                </dl>
+
+                <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger px-4 fw-semibold">Evet, Sil</button>
+                    <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

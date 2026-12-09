@@ -1,0 +1,59 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydı Detayı";
+    var asiYonetebilirMi = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h1 class="h4 fw-bold mb-1">@Model.AsiAdi</h1>
+                        <p class="text-muted small mb-0">
+                            Evcil Hayvan:
+                            <a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId" class="text-decoration-none fw-semibold">
+                                @Model.EvcilHayvan.Ad
+                            </a>
+                            (@Model.EvcilHayvan.Tur / @Model.EvcilHayvan.Irk)
+                        </p>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">Uygulandı</span>
+                </div>
+
+                <hr />
+
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4 text-muted">Hayvan Sahibi</dt>
+                    <dd class="col-sm-8">@Model.EvcilHayvan.Sahip.AdSoyad</dd>
+
+                    <dt class="col-sm-4 text-muted">Yapıldığı Tarih</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+
+                    <dt class="col-sm-4 text-muted">Bir Sonraki Doz Tarihi</dt>
+                    <dd class="col-sm-8">
+                        @(Model.SonrakiDozTarihi.HasValue ? Model.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "Planlanmadı")
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Uygulayan Hekim</dt>
+                    <dd class="col-sm-8">@(Model.Veteriner?.AdSoyad ?? "Belirtilmedi")</dd>
+
+                    <dt class="col-sm-4 text-muted">Notlar</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Notlar) ? "-" : Model.Notlar)</dd>
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-secondary btn-sm">
+                        Aşı Listesine Dön
+                    </a>
+                    @if (asiYonetebilirMi)
+                    {
+                        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                        <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

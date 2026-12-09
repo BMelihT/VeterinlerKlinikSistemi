@@ -1,0 +1,130 @@
+@model List<AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Takvimi ve Kayıtları";
+    var asiYonetebilirMi = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var uyeMi = User.IsInRole(Roller.Uye);
+    int? seciliEvcilHayvanId = ViewBag.SeciliEvcilHayvanId;
+    var hayvanlar = ViewBag.EvcilHayvanlar as List<EvcilHayvan> ?? new List<EvcilHayvan>();
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Aşı Takvimi ve Kayıtları</h1>
+        <p class="text-muted small mb-0">
+            @(uyeMi
+                ? "Evcil dostlarınızın uygulanan aşı geçmişi ve yaklaşan doz tarihleri."
+                : "Klinikte kayıtlı tüm aşı uygulamaları ve bir sonraki doz planları.")
+        </p>
+    </div>
+    @if (asiYonetebilirMi)
+    {
+        <a asp-action="Ekle" asp-route-evcilHayvanId="@seciliEvcilHayvanId" class="btn btn-vet fw-semibold">
+            + Yeni Aşı Kaydı Ekle
+        </a>
+    }
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-sm-auto">
+                <label for="hayvanFiltre" class="col-form-label small fw-semibold">Evcil Hayvana Göre Filtrele:</label>
+            </div>
+            <div class="col-sm-6 col-md-5">
+                <select id="hayvanFiltre" name="evcilHayvanId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Tüm Evcil Hayvanlar</option>
+                    @foreach (var h in hayvanlar)
+                    {
+                        <option value="@h.Id" selected="@(seciliEvcilHayvanId == h.Id)">
+                            @h.Ad (@h.Tur@(uyeMi ? "" : " - " + h.Sahip.AdSoyad))
+                        </option>
+                    }
+                </select>
+            </div>
+            @if (seciliEvcilHayvanId.HasValue)
+            {
+                <div class="col-sm-auto">
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Filtreyi Temizle</a>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info shadow-sm">
+        Seçilen kriterlere uygun aşı kaydı bulunamadı.
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Evcil Hayvan</th>
+                        <th>Aşı Adı</th>
+                        <th>Yapıldığı Tarih</th>
+                        <th>Bir Sonraki Doz</th>
+                        <th>Uygulayan Hekim</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var kayit in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@kayit.EvcilHayvanId"
+                                   class="fw-semibold text-decoration-none">
+                                    @kayit.EvcilHayvan.Ad
+                                </a>
+                                <div class="text-muted small">
+                                    @kayit.EvcilHayvan.Tur
+                                    @if (!uyeMi)
+                                    {
+                                        <span>&bull; @kayit.EvcilHayvan.Sahip.AdSoyad</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@kayit.AsiAdi</div>
+                                @if (!string.IsNullOrWhiteSpace(kayit.Notlar))
+                                {
+                                    <div class="text-muted small">@kayit.Notlar</div>
+                                }
+                            </td>
+                            <td>@kayit.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                @if (kayit.SonrakiDozTarihi.HasValue)
+                                {
+                                    var geciktiMi = kayit.SonrakiDozTarihi.Value < bugun;
+                                    <span class="badge @(geciktiMi ? "bg-danger-subtle text-danger border-danger-subtle" : "bg-warning-subtle text-dark border-warning-subtle") border">
+                                        @kayit.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
+                                        @(geciktiMi ? " (Gecikti)" : "")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Planlanmadı</span>
+                                }
+                            </td>
+                            <td>@(kayit.Veteriner?.AdSoyad ?? "-")</td>
+                            <td class="text-end">
+                                <a asp-action="Detay" asp-route-id="@kayit.Id" class="btn btn-outline-vet btn-sm">Detay</a>
+                                @if (asiYonetebilirMi)
+                                {
+                                    <a asp-action="Duzenle" asp-route-id="@kayit.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                    <a asp-action="Sil" asp-route-id="@kayit.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

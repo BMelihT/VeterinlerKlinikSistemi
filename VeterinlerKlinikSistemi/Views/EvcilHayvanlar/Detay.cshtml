@@ -1,0 +1,165 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad + " - Evcil Hayvan Kartı";
+    var duzenleyebilirMi = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Uye);
+    var asiYonetebilirMi = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="h3 fw-bold mb-0">@Model.Ad</h1>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">@Model.Tur</span>
+        </div>
+        <p class="text-muted small mb-0">@Model.Irk &bull; Sahibi: @Model.Sahip.AdSoyad</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+        @if (asiYonetebilirMi)
+        {
+            <a asp-controller="Asilar" asp-action="Ekle" asp-route-evcilHayvanId="@Model.Id" class="btn btn-vet btn-sm">
+                + Yeni Aşı Kaydı Ekle
+            </a>
+        }
+        @if (duzenleyebilirMi)
+        {
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            @if (!string.IsNullOrWhiteSpace(Model.FotografYolu))
+            {
+                <img src="@Model.FotografYolu" alt="@Model.Ad"
+                     class="w-100 object-fit-cover" style="max-height: 260px;" />
+            }
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Kimlik Bilgileri</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-5 text-muted">Adı</dt>
+                    <dd class="col-7 fw-semibold">@Model.Ad</dd>
+
+                    <dt class="col-5 text-muted">Tür / Irk</dt>
+                    <dd class="col-7">@Model.Tur / @Model.Irk</dd>
+
+                    <dt class="col-5 text-muted">Doğum Tarihi</dt>
+                    <dd class="col-7">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+
+                    <dt class="col-5 text-muted">Kilo</dt>
+                    <dd class="col-7">@Model.Kilo.ToString("N2") kg</dd>
+
+                    <dt class="col-5 text-muted">Sahibi</dt>
+                    <dd class="col-7">@Model.Sahip.AdSoyad</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Aşı Geçmişi ve Yaklaşan Aşılar</h2>
+                    <a asp-controller="Asilar" asp-action="Index" asp-route-evcilHayvanId="@Model.Id"
+                       class="btn btn-outline-secondary btn-sm">Tümünü Gör</a>
+                </div>
+
+                @if (!Model.AsiKayitlari.Any())
+                {
+                    <p class="text-muted small mb-0">Bu evcil hayvan için henüz aşı kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Aşı Adı</th>
+                                    <th>Yapıldığı Tarih</th>
+                                    <th>Sonraki Doz</th>
+                                    <th>Uygulayan Hekim</th>
+                                    @if (asiYonetebilirMi)
+                                    {
+                                        <th class="text-end">İşlem</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var asi in Model.AsiKayitlari)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@asi.AsiAdi</div>
+                                            @if (!string.IsNullOrWhiteSpace(asi.Notlar))
+                                            {
+                                                <div class="text-muted">@asi.Notlar</div>
+                                            }
+                                        </td>
+                                        <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                        <td>
+                                            @if (asi.SonrakiDozTarihi.HasValue)
+                                            {
+                                                var geciktiMi = asi.SonrakiDozTarihi.Value < bugun;
+                                                <span class="badge @(geciktiMi ? "bg-danger-subtle text-danger" : "bg-warning-subtle text-dark") border">
+                                                    @asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>@(asi.Veteriner?.AdSoyad ?? "-")</td>
+                                        @if (asiYonetebilirMi)
+                                        {
+                                            <td class="text-end">
+                                                <a asp-controller="Asilar" asp-action="Duzenle" asp-route-id="@asi.Id"
+                                                   class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                                <a asp-controller="Asilar" asp-action="Sil" asp-route-id="@asi.Id"
+                                                   class="btn btn-outline-danger btn-sm">Sil</a>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Geçmiş Muayene Notları</h2>
+                @{
+                    var notluRandevular = Model.Randevular
+                        .Where(r => !string.IsNullOrWhiteSpace(r.MuayeneNotu))
+                        .ToList();
+                }
+                @if (!notluRandevular.Any())
+                {
+                    <p class="text-muted small mb-0">Henüz girilmiş muayene notu bulunmuyor.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var r in notluRandevular)
+                        {
+                            <li class="list-group-item px-0">
+                                <div class="d-flex justify-content-between fw-semibold mb-1">
+                                    <span>@r.Hizmet.Ad</span>
+                                    <span class="text-muted">@r.BaslangicTarihSaat.ToString("dd.MM.yyyy HH:mm")</span>
+                                </div>
+                                <div class="text-muted">@r.MuayeneNotu</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
