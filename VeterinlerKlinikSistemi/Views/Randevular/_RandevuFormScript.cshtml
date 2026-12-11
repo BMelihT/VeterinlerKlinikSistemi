@@ -1,0 +1,110 @@
+@model int
+
+<script>
+    (function () {
+        const haricRandevuId = @Model;
+        const klinikSelect = document.getElementById("klinikFiltreSelect");
+        const hizmetSelect = document.getElementById("hizmetSelect");
+        const veterinerSelect = document.getElementById("veterinerSelect");
+        const tarihInput = document.getElementById("tarihInput");
+        const saatInput = document.getElementById("saatInput");
+        const uygunAlan = document.getElementById("uygunSaatlerAlani");
+        const yukleniyorRozet = document.getElementById("uygunSaatYukleniyor");
+
+        function hizmetleriFiltrele(secimiKoru) {
+            const klinikId = klinikSelect ? klinikSelect.value : "";
+            Array.from(hizmetSelect.options).forEach(opt => {
+                if (opt.value === "0") return;
+                const uyumlu = !klinikId || opt.dataset.klinikId === klinikId;
+                opt.hidden = !uyumlu;
+                if (!uyumlu && opt.selected && !secimiKoru) {
+                    hizmetSelect.value = "0";
+                }
+            });
+            hekimleriFiltrele(secimiKoru);
+        }
+
+        function hekimleriFiltrele(secimiKoru) {
+            const seciliHizmet = hizmetSelect.value;
+            Array.from(veterinerSelect.options).forEach(opt => {
+                if (opt.value === "0") return;
+                const hizmetListesi = (opt.dataset.hizmetler || "").split(",");
+                const uyumlu = seciliHizmet !== "0" && hizmetListesi.includes(seciliHizmet);
+                opt.hidden = !uyumlu;
+                if (!uyumlu && opt.selected && !secimiKoru) {
+                    veterinerSelect.value = "0";
+                }
+            });
+            uygunSaatleriGetir();
+        }
+
+        async function uygunSaatleriGetir() {
+            const hizmetId = parseInt(hizmetSelect.value || "0", 10);
+            const veterinerId = parseInt(veterinerSelect.value || "0", 10);
+            const tarih = tarihInput.value;
+
+            if (!hizmetId || !tarih) {
+                uygunAlan.innerHTML = "Uygun saatleri görmek için önce hizmet ve tarih seçiniz.";
+                return;
+            }
+
+            yukleniyorRozet?.classList.remove("d-none");
+            try {
+                const params = new URLSearchParams({ hizmetId: hizmetId.toString(), tarih: tarih });
+                if (veterinerId > 0) params.append("veterinerId", veterinerId.toString());
+                if (haricRandevuId > 0) params.append("haricRandevuId", haricRandevuId.toString());
+
+                const yanit = await fetch(`/Randevular/UygunSaatler?${params.toString()}`);
+                if (!yanit.ok) throw new Error("Saatler alınamadı");
+                const liste = await yanit.json();
+
+                uygunAlan.innerHTML = "";
+                const saatliHekimler = liste.filter(x => x.bosSaatler && x.bosSaatler.length > 0);
+                if (saatliHekimler.length === 0) {
+                    uygunAlan.innerHTML = "<span class='text-danger'>Seçilen tarihte bu hizmet için uygun boş saat bulunamadı. Lütfen başka bir tarih seçiniz.</span>";
+                    return;
+                }
+
+                saatliHekimler.forEach(hekim => {
+                    const satir = document.createElement("div");
+                    satir.className = "mb-2";
+
+                    const baslik = document.createElement("div");
+                    baslik.className = "fw-semibold text-dark mb-1";
+                    baslik.textContent = hekim.veterinerAdSoyad + " (" + hekim.klinikAd + "):";
+                    satir.appendChild(baslik);
+
+                    const butonGrubu = document.createElement("div");
+                    butonGrubu.className = "d-flex flex-wrap gap-1";
+
+                    hekim.bosSaatler.forEach(saat => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "btn btn-sm btn-outline-vet";
+                        btn.textContent = saat;
+                        btn.addEventListener("click", () => {
+                            veterinerSelect.value = hekim.veterinerId.toString();
+                            saatInput.value = saat;
+                        });
+                        butonGrubu.appendChild(btn);
+                    });
+
+                    satir.appendChild(butonGrubu);
+                    uygunAlan.appendChild(satir);
+                });
+            } catch {
+                uygunAlan.innerHTML = "Uygun saatler yüklenirken bir hata oluştu.";
+            } finally {
+                yukleniyorRozet?.classList.add("d-none");
+            }
+        }
+
+        klinikSelect?.addEventListener("change", () => hizmetleriFiltrele(false));
+        hizmetSelect?.addEventListener("change", () => hekimleriFiltrele(false));
+        veterinerSelect?.addEventListener("change", uygunSaatleriGetir);
+        tarihInput?.addEventListener("change", uygunSaatleriGetir);
+
+        hizmetleriFiltrele(true);
+    })();
+</script>
+

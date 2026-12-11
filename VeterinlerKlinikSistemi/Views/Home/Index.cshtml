@@ -18,8 +18,14 @@
             <div class="d-flex flex-wrap gap-2">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-controller="Hesap" asp-action="Profil" class="btn btn-light text-dark fw-semibold px-4">
-                        Profilimi Görüntüle
+                    if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
+                    {
+                        <a asp-controller="Randevular" asp-action="Olustur" class="btn btn-light text-dark fw-semibold px-4">
+                            + Yeni Randevu Al
+                        </a>
+                    }
+                    <a asp-controller="Randevular" asp-action="Index" class="btn btn-outline-light px-4">
+                        Randevularımı Gör
                     </a>
                 }
                 else

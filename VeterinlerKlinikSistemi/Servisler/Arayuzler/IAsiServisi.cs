@@ -19,3 +19,4 @@ namespace VeterinlerKlinikSistemi.Servisler.Arayuzler
         Task<(bool Basarili, string? HataMesaji)> AsiKaydiSilAsync(int id);
     }
 }
+

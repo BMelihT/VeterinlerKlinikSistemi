@@ -32,3 +32,4 @@ namespace VeterinlerKlinikSistemi.Servisler.Arayuzler
         Task<List<Kullanici>> HayvanSahipleriniGetirAsync();
     }
 }
+

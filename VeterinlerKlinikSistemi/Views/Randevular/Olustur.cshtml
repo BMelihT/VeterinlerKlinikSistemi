@@ -1,0 +1,33 @@
+@model RandevuFormModeli
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-1">Yeni Randevu Oluştur</h1>
+                <p class="text-muted small mb-4">
+                    Evcil hayvanınızı, hizmeti ve uygun veteriner hekimi seçin. Hizmet süresi çakışma hesabına otomatik dahil edilir.
+                </p>
+
+                <form asp-action="Olustur" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <partial name="_RandevuFormIcerigi" model="Model" />
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-vet px-4 fw-semibold">Randevu Talebi Oluştur</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_RandevuFormScript" model="0" />
+}
+

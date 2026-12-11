@@ -1,0 +1,75 @@
+@model RandevuFormModeli
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+<div class="mb-3">
+    <label asp-for="EvcilHayvanId" class="form-label fw-semibold"></label>
+    <select asp-for="EvcilHayvanId" asp-items="Model.EvcilHayvanlar" class="form-select"></select>
+    <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="KlinikId" class="form-label fw-semibold"></label>
+    <select asp-for="KlinikId" asp-items="Model.Klinikler" id="klinikFiltreSelect" class="form-select">
+        <option value="">-- Tüm Klinikler --</option>
+    </select>
+</div>
+
+<div class="mb-3">
+    <label asp-for="HizmetId" class="form-label fw-semibold"></label>
+    <select id="hizmetSelect" name="HizmetId" class="form-select">
+        <option value="0">-- Hizmet Seçiniz --</option>
+        @foreach (var h in Model.Hizmetler)
+        {
+            <option value="@h.Id"
+                    data-klinik-id="@h.KlinikId"
+                    data-sure="@h.SureDakika"
+                    data-ucret="@h.Ucret.ToString("N2")"
+                    selected="@(Model.HizmetId == h.Id)">
+                @h.Ad (@h.KlinikAd - @h.SureDakika dk - @h.Ucret.ToString("N2") TL)
+            </option>
+        }
+    </select>
+    <span asp-validation-for="HizmetId" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VeterinerId" class="form-label fw-semibold"></label>
+    <select id="veterinerSelect" name="VeterinerId" class="form-select">
+        <option value="0">-- Veteriner Hekim Seçiniz --</option>
+        @foreach (var v in Model.Veterinerler)
+        {
+            <option value="@v.Id"
+                    data-klinik-id="@v.KlinikId"
+                    data-hizmetler="@string.Join(",", v.HizmetIdleri)"
+                    selected="@(Model.VeterinerId == v.Id)">
+                @v.AdSoyad (@v.UzmanlikAlanlari)
+            </option>
+        }
+    </select>
+    <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6">
+        <label asp-for="Tarih" class="form-label fw-semibold"></label>
+        <input asp-for="Tarih" type="date" id="tarihInput" class="form-control" />
+        <span asp-validation-for="Tarih" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Saat" class="form-label fw-semibold"></label>
+        <input asp-for="Saat" type="time" id="saatInput" class="form-control" />
+        <span asp-validation-for="Saat" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-4 p-3 bg-light border rounded-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small fw-semibold">Uygun Boş Saat Önerileri (Hizmet Süresi Dahil)</span>
+        <span id="uygunSaatYukleniyor" class="badge bg-secondary d-none">Hesaplanıyor...</span>
+    </div>
+    <div id="uygunSaatlerAlani" class="small text-muted">
+        Uygun saatleri görmek için hizmet, veteriner hekim ve tarih seçiniz.
+    </div>
+</div>
+

@@ -1,0 +1,169 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı #" + Model.Id;
+    var adminMi = User.IsInRole(Roller.Admin);
+    var veterinerMi = User.IsInRole(Roller.Veteriner);
+    var uyeMi = User.IsInRole(Roller.Uye);
+    var onayYetkisiVar = adminMi || veterinerMi;
+    var duzenleyebilirMi = adminMi || (uyeMi && Model.Durum == RandevuDurumu.Bekliyor);
+    var iptalEdebilirMi = (adminMi || uyeMi) &&
+                          (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="h3 fw-bold mb-0">Randevu #@Model.Id</h1>
+            <span class="badge @RandevuDurumYardimcisi.RozetSinifi(Model.Durum) px-3 py-2">
+                @RandevuDurumYardimcisi.Etiket(Model.Durum)
+            </span>
+        </div>
+        <p class="text-muted small mb-0">
+            @Model.BaslangicTarihSaat.ToString("dd.MM.yyyy HH:mm") - @Model.BitisTarihSaat.ToString("HH:mm")
+            (@Model.SureDakika dakika)
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Randevulara Dön</a>
+        @if (duzenleyebilirMi)
+        {
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+        }
+        @if (adminMi || (uyeMi && Model.Durum == RandevuDurumu.Bekliyor))
+        {
+            <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Randevu Bilgileri</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-muted">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId"
+                           class="fw-semibold text-decoration-none">
+                            @Model.EvcilHayvan.Ad
+                        </a>
+                        (@Model.EvcilHayvan.Tur / @Model.EvcilHayvan.Irk)
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Hayvan Sahibi</dt>
+                    <dd class="col-sm-8">@Model.EvcilHayvan.Sahip.AdSoyad (@Model.EvcilHayvan.Sahip.Email)</dd>
+
+                    <dt class="col-sm-4 text-muted">Klinik</dt>
+                    <dd class="col-sm-8">@Model.Klinik.Ad</dd>
+
+                    <dt class="col-sm-4 text-muted">Hizmet</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.Hizmet.Ad</dd>
+
+                    <dt class="col-sm-4 text-muted">Veteriner Hekim</dt>
+                    <dd class="col-sm-8">@Model.Veteriner.AdSoyad</dd>
+
+                    <dt class="col-sm-4 text-muted">Tarih / Saat</dt>
+                    <dd class="col-sm-8 fw-semibold">
+                        @Model.BaslangicTarihSaat.ToString("dd.MM.yyyy") &bull;
+                        @Model.BaslangicTarihSaat.ToString("HH:mm") - @Model.BitisTarihSaat.ToString("HH:mm")
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Süre ve Ücret</dt>
+                    <dd class="col-sm-8">@Model.SureDakika dakika &bull; <strong>@Model.Ucret.ToString("N2") TL</strong></dd>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.RedNedeni))
+                    {
+                        <dt class="col-sm-4 text-danger">Red Nedeni</dt>
+                        <dd class="col-sm-8 text-danger fw-semibold">@Model.RedNedeni</dd>
+                    }
+                </dl>
+
+                @if (iptalEdebilirMi)
+                {
+                    <hr />
+                    <form asp-action="IptalEt" asp-route-id="@Model.Id" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-warning text-dark btn-sm fw-semibold"
+                                onclick="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                            Randevuyu İptal Et
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        @if (onayYetkisiVar && Model.Durum == RandevuDurumu.Bekliyor)
+        {
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-2">Randevu Onay / Red İşlemi</h2>
+                    <p class="text-muted small mb-3">
+                        Bu randevu talebi onay bekliyor. Uygunluğu kontrol ederek onaylayabilir veya gerekçesiyle reddedebilirsiniz.
+                    </p>
+
+                    <div class="mb-3">
+                        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success px-4 fw-semibold">Randevuyu Onayla</button>
+                        </form>
+                    </div>
+
+                    <hr />
+
+                    <form asp-action="Reddet" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="RandevuId" value="@Model.Id" />
+                        <div class="mb-2">
+                            <label for="redNedeniInput" class="form-label small fw-semibold">Red Nedeni (İsteğe Bağlı)</label>
+                            <input id="redNedeniInput" name="RedNedeni" maxlength="500" class="form-control form-control-sm"
+                                   placeholder="Örn: Acil operasyon nedeniyle uygun bir saate yeniden randevu alınız." />
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold"
+                                onclick="return confirm('Bu randevu talebini reddetmek istiyor musunuz?');">
+                            Randevuyu Reddet
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Hekim Muayene Notu</h2>
+
+                @if (onayYetkisiVar && (Model.Durum == RandevuDurumu.Onaylandi || Model.Durum == RandevuDurumu.Tamamlandi))
+                {
+                    <form asp-action="MuayeneNotuKaydet" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="RandevuId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label for="muayeneNotuAlan" class="form-label small fw-semibold">
+                                Teşhis, Uygulanan Tedavi ve Öneriler
+                            </label>
+                            <textarea id="muayeneNotuAlan" name="MuayeneNotu" rows="5" required minlength="3" maxlength="2000"
+                                      class="form-control"
+                                      placeholder="Muayene bulgularını ve tedavi notlarını giriniz...">@Model.MuayeneNotu</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-vet fw-semibold">
+                            @(Model.Durum == RandevuDurumu.Tamamlandi ? "Muayene Notunu Güncelle" : "Muayeneyi Tamamla ve Notu Kaydet")
+                        </button>
+                    </form>
+                }
+                else if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                {
+                    <div class="p-3 bg-light rounded-3 border small" style="white-space: pre-line;">@Model.MuayeneNotu</div>
+                }
+                else
+                {
+                    <p class="text-muted small mb-0">
+                        Muayene tamamlandığında veteriner hekim tarafından girilen muayene notu burada görüntülenecektir.
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
