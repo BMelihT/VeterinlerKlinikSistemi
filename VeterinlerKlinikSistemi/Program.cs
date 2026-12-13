@@ -37,6 +37,29 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(12);
+
+    // REST API isteklerinde 302 yönlendirme yerine standart 401/403 durum kodları döndür
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
@@ -44,6 +67,7 @@ builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IAsiServisi, AsiServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
+builder.Services.AddScoped<IRaporServisi, RaporServisi>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

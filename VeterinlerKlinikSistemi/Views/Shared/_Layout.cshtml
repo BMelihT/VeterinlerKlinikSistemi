@@ -55,7 +55,9 @@
                             if (User.IsInRole(Roller.Admin))
                             {
                                 <li class="nav-item">
-                                    <span class="nav-link text-warning fw-semibold">Yönetim Paneli</span>
+                                    <a class="nav-link text-warning fw-semibold" asp-controller="Yonetim" asp-action="Index">
+                                        Yönetim Paneli
+                                    </a>
                                 </li>
                             }
                             else if (User.IsInRole(Roller.Veteriner))
