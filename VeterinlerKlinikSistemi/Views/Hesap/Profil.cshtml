@@ -1,6 +1,7 @@
 @model ProfilGorunumModeli
 @{
     ViewData["Title"] = "Profilim";
+    var mcpUcu = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
 }
 
 <div class="row justify-content-center">
@@ -34,7 +35,7 @@
             </div>
         </div>
 
-        <div class="card border-0 shadow-sm rounded-4">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
             <div class="card-body p-4">
                 <h3 class="h5 fw-bold mb-2">Yapay Zekâ Asistanı (MCP) API Anahtarı</h3>
                 <p class="text-muted small mb-3">
@@ -43,8 +44,9 @@
                 </p>
 
                 <div class="input-group mb-3">
-                    <input id="mcpAnahtarInput" type="text" class="form-control font-monospace bg-light"
+                    <input id="mcpAnahtarInput" type="password" class="form-control font-monospace bg-light"
                            value="@Model.McpApiAnahtari" readonly />
+                    <button type="button" class="btn btn-outline-secondary" id="mcpGosterBtn">Göster</button>
                     <button type="button" class="btn btn-outline-vet" id="mcpKopyalaBtn">Kopyala</button>
                 </div>
 
@@ -57,11 +59,47 @@
                 </form>
             </div>
         </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h3 class="h5 fw-bold mb-2">MCP Sunucusu Bağlantı Bilgileri</h3>
+                <p class="text-muted small mb-3">
+                    <strong>MCP Inspector</strong> (<code>npx @@modelcontextprotocol/inspector</code>), VS Code veya Claude Desktop üzerinden bağlanırken aşağıdaki bilgileri kullanabilirsiniz:
+                </p>
+
+                <dl class="row small bg-light rounded-3 p-3 border mb-3">
+                    <dt class="col-sm-4 text-muted">Transport Türü</dt>
+                    <dd class="col-sm-8 fw-semibold">Streamable HTTP</dd>
+
+                    <dt class="col-sm-4 text-muted">MCP Sunucu Adresi</dt>
+                    <dd class="col-sm-8"><code>@mcpUcu</code></dd>
+
+                    <dt class="col-sm-4 text-muted">Yetkilendirme Başlığı</dt>
+                    <dd class="col-sm-8 mb-0"><code>Authorization: Bearer &lt;MCP_API_ANAHTARINIZ&gt;</code></dd>
+                </dl>
+
+                <h4 class="h6 fw-bold mb-2">Sunulan MCP Araçları</h4>
+                <ul class="list-unstyled small text-muted mb-0">
+                    <li class="mb-1"><code>uygun_saatler(hizmetId, tarih)</code> &mdash; Seçilen hizmet ve günde boş olan hekim ve saatleri listeler.</li>
+                    <li class="mb-1"><code>asi_takvimi(hayvanAdi)</code> &mdash; Evcil hayvanınızın geçmiş ve yaklaşan aşı takvimini döner.</li>
+                    <li class="mb-1"><code>randevu_olustur(evcilHayvanId, hizmetId, veterinerId, tarihSaat)</code> &mdash; Çakışma kontrolü yaparak &ldquo;Bekliyor&rdquo; durumunda randevu oluşturur.</li>
+                    <li><code>bilgilerim_ve_hizmetler()</code> &mdash; Kayıtlı evcil hayvanlarınızı, randevularınızı ve aktif klinik hizmetlerini listeler.</li>
+                </ul>
+            </div>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <script>
+        document.getElementById("mcpGosterBtn")?.addEventListener("click", function () {
+            const input = document.getElementById("mcpAnahtarInput");
+            if (!input) return;
+            const gizliMi = input.type === "password";
+            input.type = gizliMi ? "text" : "password";
+            this.textContent = gizliMi ? "Gizle" : "Göster";
+        });
+
         document.getElementById("mcpKopyalaBtn")?.addEventListener("click", async function () {
             const input = document.getElementById("mcpAnahtarInput");
             if (!input) return;
@@ -71,4 +109,3 @@
         });
     </script>
 }
-
