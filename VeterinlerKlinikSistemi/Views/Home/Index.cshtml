@@ -1,4 +1,5 @@
-﻿@{
+﻿@model AnaSayfaGorunumModeli
+@{
     ViewData["Title"] = "Ana Sayfa";
 }
 
@@ -6,7 +7,7 @@
     <div class="row align-items-center g-4">
         <div class="col-lg-8">
             <span class="badge bg-light text-dark mb-3 px-3 py-2 rounded-pill">
-                Çoklu Klinik &bull; Randevu &bull; Aşı ve Hasta Takibi
+                Çoklu Klinik &bull; Randevu &bull; Aşı Takibi &bull; REST API &amp; MCP
             </span>
             <h1 class="display-6 fw-bold mb-3">
                 Evcil Dostlarınız İçin Modern Veteriner Kliniği Yönetim Sistemi
@@ -15,7 +16,7 @@
                 Veteriner kliniklerini, uzman hekimleri, evcil hayvanlarınızın aşı takvimini ve randevularınızı
                 tek bir platform üzerinden kolayca yönetin.
             </p>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="d-flex flex-wrap gap-2 mb-4">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
@@ -26,6 +27,9 @@
                     }
                     <a asp-controller="Randevular" asp-action="Index" class="btn btn-outline-light px-4">
                         Randevularımı Gör
+                    </a>
+                    <a asp-controller="Hesap" asp-action="Profil" class="btn btn-outline-light px-3">
+                        MCP Anahtarım
                     </a>
                 }
                 else
@@ -38,6 +42,27 @@
                     </a>
                 }
             </div>
+
+            <div class="row g-2 text-center text-sm-start">
+                <div class="col-4">
+                    <div class="istatistik-kutusu p-2 px-3 rounded-3">
+                        <div class="fs-4 fw-bold">@Model.AktifKlinikSayisi</div>
+                        <div class="small opacity-90">Aktif Klinik</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="istatistik-kutusu p-2 px-3 rounded-3">
+                        <div class="fs-4 fw-bold">@Model.AktifHizmetSayisi</div>
+                        <div class="small opacity-90">Klinik Hizmeti</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="istatistik-kutusu p-2 px-3 rounded-3">
+                        <div class="fs-4 fw-bold">@Model.AktifVeterinerSayisi</div>
+                        <div class="small opacity-90">Uzman Hekim</div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="col-lg-4">
             <div class="bg-white text-dark rounded-4 p-4 shadow-sm">
@@ -45,7 +70,7 @@
                 <ul class="list-unstyled mb-0 small">
                     <li class="mb-2">
                         <span class="badge bg-warning text-dark me-2">Admin</span>
-                        Klinik, hizmet, hekim ve rapor yönetimi
+                        Klinik, hizmet, hekim ve ciro raporu yönetimi
                     </li>
                     <li class="mb-2">
                         <span class="badge bg-info text-dark me-2">Veteriner</span>
@@ -53,7 +78,7 @@
                     </li>
                     <li>
                         <span class="badge bg-success me-2">Üye</span>
-                        Evcil hayvan kaydı, randevu alma ve aşı takibi
+                        Evcil hayvan kaydı, randevu alma, aşı ve MCP erişimi
                     </li>
                 </ul>
             </div>
@@ -61,7 +86,7 @@
     </div>
 </section>
 
-<div class="row g-4">
+<div class="row g-4 mb-5">
     <div class="col-md-4">
         <div class="card ozellik-karti shadow-sm h-100">
             <div class="card-body p-4">
@@ -96,3 +121,140 @@
         </div>
     </div>
 </div>
+
+@if (Model.OneCikanKlinikler.Any())
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold mb-0">Aktif Kliniklerimiz</h4>
+                <small class="text-muted">Çalışma saatleri ve iletişim bilgileriyle hizmet veren klinikler</small>
+            </div>
+            <a asp-controller="Klinikler" asp-action="Index" class="btn btn-outline-vet btn-sm">
+                Tüm Klinikler &rarr;
+            </a>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var klinik in Model.OneCikanKlinikler)
+            {
+                <div class="col-md-4">
+                    <div class="card vitrin-karti shadow-sm h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title fw-bold mb-0">@klinik.Ad</h5>
+                                <span class="badge text-bg-light border">
+                                    @klinik.AcilisSaati.ToString("HH:mm") - @klinik.KapanisSaati.ToString("HH:mm")
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-2">@klinik.Adres</p>
+                            <div class="small text-secondary mb-3">
+                                <strong>Tel:</strong> @klinik.Telefon
+                            </div>
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="small text-muted">
+                                    @klinik.Hizmetler.Count(h => h.AktifMi) hizmet &bull; @klinik.Veterinerler.Count(v => v.AktifMi) hekim
+                                </span>
+                                <a asp-controller="Klinikler" asp-action="Detay" asp-route-id="@klinik.Id"
+                                   class="btn btn-sm btn-vet">İncele</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.OneCikanHizmetler.Any())
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold mb-0">Öne Çıkan Klinik Hizmetleri</h4>
+                <small class="text-muted">Süre ve ücret bilgileriyle sunulan muayene, aşı ve bakım hizmetleri</small>
+            </div>
+            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-vet btn-sm">
+                Tüm Hizmetler &rarr;
+            </a>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var hizmet in Model.OneCikanHizmetler)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card vitrin-karti shadow-sm h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <h6 class="fw-bold mb-0">@hizmet.Ad</h6>
+                                <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">
+                                    @hizmet.Ucret.ToString("N2") ₺
+                                </span>
+                            </div>
+                            <div class="small text-muted mb-2">@hizmet.Klinik.Ad &bull; @hizmet.SureDakika dk</div>
+                            @if (!string.IsNullOrWhiteSpace(hizmet.Aciklama))
+                            {
+                                <p class="small text-secondary mb-3">@hizmet.Aciklama</p>
+                            }
+                            <div class="mt-auto pt-2">
+                                @if (User.Identity?.IsAuthenticated == true && (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin)))
+                                {
+                                    <a asp-controller="Randevular" asp-action="Olustur" class="btn btn-sm btn-outline-vet w-100">
+                                        Bu Hizmet İçin Randevu Al
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Hizmetler" asp-action="Index" asp-route-klinikId="@hizmet.KlinikId"
+                                       class="btn btn-sm btn-outline-secondary w-100">
+                                        Klinik Hizmetlerini Gör
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.OneCikanVeterinerler.Any())
+{
+    <section class="mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold mb-0">Uzman Veteriner Hekimlerimiz</h4>
+                <small class="text-muted">Uzmanlık alanları ve hizmet yetkinlikleriyle görev yapan hekimlerimiz</small>
+            </div>
+            <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-vet btn-sm">
+                Tüm Hekimler &rarr;
+            </a>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var hekim in Model.OneCikanVeterinerler)
+            {
+                <div class="col-md-4">
+                    <div class="card vitrin-karti shadow-sm h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="fw-bold mb-1">@hekim.AdSoyad</h5>
+                            <div class="small text-muted mb-2">@hekim.Klinik.Ad</div>
+                            <p class="small mb-3">
+                                <span class="fw-semibold text-dark">Uzmanlık:</span>
+                                <span class="text-secondary">@hekim.UzmanlikAlanlari</span>
+                            </p>
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="small text-muted">
+                                    @hekim.VeterinerHizmetleri.Count hizmet yetkinliği
+                                </span>
+                                <a asp-controller="Veterinerler" asp-action="Detay" asp-route-id="@hekim.Id"
+                                   class="btn btn-sm btn-outline-vet">Profil &amp; Saatler</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
