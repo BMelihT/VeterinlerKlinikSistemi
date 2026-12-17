@@ -17,11 +17,59 @@ namespace VeterinlerKlinikSistemi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? sehir,
+            string? arama,
+            bool sadeceAcik = false,
+            string? siralama = null)
         {
             var adminMi = User.IsInRole(Roller.Admin);
-            var klinikler = await _klinikServisi.TumKlinikleriGetirAsync(sadeceAktif: !adminMi);
-            return View(klinikler);
+            var tumKlinikler = await _klinikServisi.TumKlinikleriGetirAsync(sadeceAktif: !adminMi);
+
+            var sehirler = tumKlinikler
+                .Select(k => KonumYardimcisi.SehirCikar(k.Adres))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(s => s)
+                .ToList();
+
+            IEnumerable<Klinik> sorgu = tumKlinikler;
+
+            if (!string.IsNullOrWhiteSpace(sehir))
+            {
+                sorgu = sorgu.Where(k => KonumYardimcisi.SehirEslesiyorMu(k.Adres, sehir));
+            }
+
+            if (!string.IsNullOrWhiteSpace(arama))
+            {
+                var terim = arama.Trim();
+                sorgu = sorgu.Where(k =>
+                    k.Ad.Contains(terim, StringComparison.OrdinalIgnoreCase) ||
+                    k.Adres.Contains(terim, StringComparison.OrdinalIgnoreCase) ||
+                    k.Hizmetler.Any(h => h.Ad.Contains(terim, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            if (sadeceAcik)
+            {
+                var simdi = TimeOnly.FromDateTime(DateTime.Now);
+                sorgu = sorgu.Where(k => k.AktifMi && simdi >= k.AcilisSaati && simdi <= k.KapanisSaati);
+            }
+
+            sorgu = siralama switch
+            {
+                "hizmet" => sorgu.OrderByDescending(k => k.Hizmetler.Count).ThenBy(k => k.Ad),
+                "hekim" => sorgu.OrderByDescending(k => k.Veterinerler.Count).ThenBy(k => k.Ad),
+                "erken" => sorgu.OrderBy(k => k.AcilisSaati).ThenBy(k => k.Ad),
+                _ => sorgu.OrderBy(k => k.Ad)
+            };
+
+            ViewBag.Sehirler = sehirler;
+            ViewBag.SeciliSehir = sehir;
+            ViewBag.Arama = arama;
+            ViewBag.SadeceAcik = sadeceAcik;
+            ViewBag.Siralama = siralama;
+            ViewBag.ToplamKlinikSayisi = tumKlinikler.Count;
+
+            return View(sorgu.ToList());
         }
 
         [HttpGet]

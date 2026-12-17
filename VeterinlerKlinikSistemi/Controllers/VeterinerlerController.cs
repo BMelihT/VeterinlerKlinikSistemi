@@ -27,16 +27,38 @@ namespace VeterinlerKlinikSistemi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(int? klinikId, string? uzmanlik)
+        public async Task<IActionResult> Index(
+            int? klinikId,
+            string? uzmanlik,
+            string? sehir,
+            int? hizmetId,
+            DayOfWeek? gun)
         {
             var adminMi = User.IsInRole(Roller.Admin);
             var veterinerler = await _veterinerServisi.TumVeterinerleriGetirAsync(
-                klinikId, uzmanlik, sadeceAktif: !adminMi);
+                klinikId,
+                uzmanlik,
+                sadeceAktif: !adminMi,
+                sehir: sehir,
+                hizmetId: hizmetId,
+                musaitGun: gun);
+
             var klinikler = await _klinikServisi.TumKlinikleriGetirAsync(sadeceAktif: !adminMi);
+            var hizmetler = await _klinikServisi.HizmetleriGetirAsync(klinikId, sadeceAktif: !adminMi);
+            var sehirler = klinikler
+                .Select(k => KonumYardimcisi.SehirCikar(k.Adres))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(s => s)
+                .ToList();
 
             ViewBag.SeciliKlinikId = klinikId;
             ViewBag.ArananUzmanlik = uzmanlik;
+            ViewBag.SeciliSehir = sehir;
+            ViewBag.SeciliHizmetId = hizmetId;
+            ViewBag.SeciliGun = gun;
             ViewBag.Klinikler = klinikler;
+            ViewBag.Hizmetler = hizmetler;
+            ViewBag.Sehirler = sehirler;
 
             return View(veterinerler);
         }

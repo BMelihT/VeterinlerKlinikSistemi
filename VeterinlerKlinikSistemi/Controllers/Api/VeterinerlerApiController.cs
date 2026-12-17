@@ -23,19 +23,25 @@ namespace VeterinlerKlinikSistemi.Controllers.Api
         }
 
         /// <summary>
-        /// Aktif veteriner hekimleri opsiyonel klinik ve uzmanlık filtresiyle DTO olarak listeler.
-        /// Örnek: GET /api/veterinerler?klinikId=1&amp;uzmanlik=Cerrahi
+        /// Aktif veteriner hekimleri opsiyonel şehir, klinik, hizmet, müsait gün ve uzmanlık filtresiyle DTO olarak listeler.
+        /// Örnek: GET /api/veterinerler?sehir=Sakarya&amp;klinikId=1&amp;uzmanlik=Cerrahi
         /// </summary>
         [HttpGet]
         [ProducesResponseType(typeof(List<VeterinerDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<List<VeterinerDto>>> TumunuGetir(
             [FromQuery] int? klinikId,
-            [FromQuery] string? uzmanlik)
+            [FromQuery] string? uzmanlik,
+            [FromQuery] string? sehir,
+            [FromQuery] int? hizmetId,
+            [FromQuery] DayOfWeek? gun)
         {
             var veterinerler = await _veterinerServisi.TumVeterinerleriGetirAsync(
                 klinikId,
                 uzmanlik,
-                sadeceAktif: true);
+                sadeceAktif: true,
+                sehir: sehir,
+                hizmetId: hizmetId,
+                musaitGun: gun);
 
             var sonuc = veterinerler.Select(v => new VeterinerDto
             {

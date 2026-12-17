@@ -7,7 +7,10 @@ namespace VeterinlerKlinikSistemi.Servisler.Arayuzler
         Task<List<Veteriner>> TumVeterinerleriGetirAsync(
             int? klinikId = null,
             string? uzmanlik = null,
-            bool sadeceAktif = false);
+            bool sadeceAktif = false,
+            string? sehir = null,
+            int? hizmetId = null,
+            DayOfWeek? musaitGun = null);
 
         Task<Veteriner?> VeterinerGetirAsync(int id, bool detaylariDahilEt = true);
         Task<Veteriner?> KullaniciIdIleVeterinerGetirAsync(string kullaniciId);

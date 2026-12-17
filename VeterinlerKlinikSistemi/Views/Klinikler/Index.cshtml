@@ -2,23 +2,105 @@
 @{
     ViewData["Title"] = "Klinikler";
     var adminMi = User.IsInRole(Roller.Admin);
+    var sehirler = ViewBag.Sehirler as List<string> ?? new List<string>();
+    string? seciliSehir = ViewBag.SeciliSehir;
+    string? arama = ViewBag.Arama;
+    bool sadeceAcik = ViewBag.SadeceAcik ?? false;
+    string? siralama = ViewBag.Siralama;
+    var simdiSaat = TimeOnly.FromDateTime(DateTime.Now);
+    var filtreVarMi = !string.IsNullOrWhiteSpace(seciliSehir) || !string.IsNullOrWhiteSpace(arama) || sadeceAcik || !string.IsNullOrWhiteSpace(siralama);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<div class="sayfa-baslik-paneli d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
+        <span class="ust-etiket">Klinik Rehberi</span>
         <h1 class="h3 fw-bold mb-1">Veteriner Klinikleri</h1>
-        <p class="text-muted small mb-0">Sistemde kayıtlı klinikler, çalışma saatleri ve hizmet sayıları.</p>
+        <p class="text-muted small mb-0">Şehir, açık/kapalı durumu ve sunulan hizmetlere göre klinikleri keşfedin.</p>
     </div>
     @if (adminMi)
     {
-        <a asp-action="Ekle" class="btn btn-vet fw-semibold">+ Yeni Klinik Ekle</a>
+        <a asp-action="Ekle" class="btn btn-vet fw-semibold px-4">+ Yeni Klinik Ekle</a>
     }
+</div>
+
+<div class="card filtre-karti border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Şehir</label>
+                <select name="sehir" class="form-select form-select-sm">
+                    <option value="">Tüm Şehirler</option>
+                    @foreach (var s in sehirler)
+                    {
+                        <option value="@s" selected="@(string.Equals(seciliSehir, s, StringComparison.OrdinalIgnoreCase))">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label small fw-semibold text-secondary mb-1">Klinik, İlçe veya Hizmet Ara</label>
+                <input type="text" name="arama" value="@arama" class="form-control form-control-sm"
+                       placeholder="Örn: Serdivan, İzmit, cerrahi, muayene..." />
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Sıralama</label>
+                <select name="siralama" class="form-select form-select-sm">
+                    <option value="">Ada Göre (A-Z)</option>
+                    <option value="hizmet" selected="@(siralama == "hizmet")">En Çok Hizmet</option>
+                    <option value="hekim" selected="@(siralama == "hekim")">En Çok Hekim</option>
+                    <option value="erken" selected="@(siralama == "erken")">En Erken Açılan</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="sadeceAcikAnahtar"
+                           name="sadeceAcik" value="true" checked="@sadeceAcik" onchange="this.form.submit()" />
+                    <label class="form-check-label small fw-semibold" for="sadeceAcikAnahtar">Şu An Açık</label>
+                </div>
+                <div class="d-flex gap-1 ms-auto">
+                    <button type="submit" class="btn btn-vet btn-sm px-3">Uygula</button>
+                    @if (filtreVarMi)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Sıfırla</a>
+                    }
+                </div>
+            </div>
+        </form>
+
+        @if (sehirler.Count > 0)
+        {
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top">
+                <span class="text-muted small fw-semibold me-1">Hızlı Şehir:</span>
+                <a asp-action="Index"
+                   asp-route-arama="@arama"
+                   asp-route-sadeceAcik="@(sadeceAcik ? "true" : null)"
+                   class="filtre-cipi @(string.IsNullOrWhiteSpace(seciliSehir) ? "aktif" : "")">
+                    Tümü
+                </a>
+                @foreach (var s in sehirler)
+                {
+                    var aktifSehirMi = string.Equals(seciliSehir, s, StringComparison.OrdinalIgnoreCase);
+                    <a asp-action="Index"
+                       asp-route-sehir="@s"
+                       asp-route-arama="@arama"
+                       asp-route-sadeceAcik="@(sadeceAcik ? "true" : null)"
+                       class="filtre-cipi @(aktifSehirMi ? "aktif" : "")">
+                        @s
+                    </a>
+                }
+                <span class="ms-auto text-muted small"><strong>@Model.Count</strong> klinik listeleniyor</span>
+            </div>
+        }
+    </div>
 </div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info shadow-sm">
-        Henüz kayıtlı veteriner kliniği bulunmuyor.
+    <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+        <div class="card-body">
+            <h5 class="fw-bold mb-1">Eşleşen klinik bulunamadı</h5>
+            <p class="text-muted small mb-3">Arama kriterlerinizi değiştirerek veya filtreleri sıfırlayarak tekrar deneyebilirsiniz.</p>
+            <a asp-action="Index" class="btn btn-outline-vet btn-sm">Tüm Klinikleri Göster</a>
+        </div>
     </div>
 }
 else
@@ -26,39 +108,56 @@ else
     <div class="row g-4">
         @foreach (var klinik in Model)
         {
+            var sehirAdi = KonumYardimcisi.SehirCikar(klinik.Adres);
+            var suAnAcikMi = klinik.AktifMi && simdiSaat >= klinik.AcilisSaati && simdiSaat <= klinik.KapanisSaati;
+
             <div class="col-md-6 col-lg-4">
-                <div class="card ozellik-karti shadow-sm h-100">
+                <div class="card vitrin-karti shadow-sm h-100">
                     <div class="card-body d-flex flex-column p-4">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <h5 class="card-title fw-bold mb-0">@klinik.Ad</h5>
-                            @if (klinik.AktifMi)
-                            {
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">Aktif</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary-subtle text-secondary border">Pasif</span>
-                            }
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <span class="sehir-rozeti">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="me-1" aria-hidden="true">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>@sehirAdi
+                            </span>
+                            <div class="d-flex align-items-center gap-1">
+                                @if (klinik.AktifMi)
+                                {
+                                    <span class="durum-kapsulu @(suAnAcikMi ? "acik" : "kapali")">
+                                        <span class="durum-noktasi"></span>
+                                        @(suAnAcikMi ? "Şu An Açık" : "Şu An Kapalı")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary border">Pasif</span>
+                                }
+                            </div>
                         </div>
 
+                        <h5 class="card-title fw-bold mb-2">@klinik.Ad</h5>
                         <p class="text-muted small mb-3">@klinik.Adres</p>
 
-                        <ul class="list-unstyled small mb-4">
-                            <li class="mb-1"><strong>Çalışma Saatleri:</strong> @klinik.AcilisSaati.ToString("HH:mm") - @klinik.KapanisSaati.ToString("HH:mm")</li>
-                            <li class="mb-1"><strong>Telefon:</strong> @klinik.Telefon</li>
-                            @if (!string.IsNullOrWhiteSpace(klinik.Eposta))
-                            {
-                                <li class="mb-1"><strong>E-Posta:</strong> @klinik.Eposta</li>
-                            }
-                            <li class="mt-2">
-                                <span class="badge bg-light text-dark border me-1">@klinik.Hizmetler.Count Hizmet</span>
-                                <span class="badge bg-light text-dark border">@klinik.Veterinerler.Count Hekim</span>
-                            </li>
-                        </ul>
+                        <div class="klinik-bilgi-kutusu rounded-3 p-3 small mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Çalışma Saatleri</span>
+                                <span class="fw-semibold text-dark">@klinik.AcilisSaati.ToString("HH:mm") - @klinik.KapanisSaati.ToString("HH:mm")</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Telefon</span>
+                                <span class="fw-semibold text-dark">@klinik.Telefon</span>
+                            </div>
+                        </div>
 
-                        <div class="mt-auto d-flex flex-wrap gap-2">
-                            <a asp-action="Detay" asp-route-id="@klinik.Id" class="btn btn-outline-vet btn-sm">Detaylar</a>
-                            <a asp-controller="Hizmetler" asp-action="Index" asp-route-klinikId="@klinik.Id" class="btn btn-outline-secondary btn-sm">Hizmetler</a>
+                        <div class="d-flex flex-wrap gap-2 mb-4">
+                            <span class="badge bg-teal-yumusak">@klinik.Hizmetler.Count(h => h.AktifMi || adminMi) Hizmet</span>
+                            <span class="badge bg-light text-dark border">@klinik.Veterinerler.Count(v => v.AktifMi || adminMi) Uzman Hekim</span>
+                        </div>
+
+                        <div class="mt-auto d-flex flex-wrap gap-2 pt-2 border-top">
+                            <a asp-action="Detay" asp-route-id="@klinik.Id" class="btn btn-vet btn-sm flex-grow-1">Klinik Detayı</a>
+                            <a asp-controller="Hizmetler" asp-action="Index" asp-route-klinikId="@klinik.Id" class="btn btn-outline-vet btn-sm">Hizmetler</a>
                             @if (adminMi)
                             {
                                 <a asp-action="Duzenle" asp-route-id="@klinik.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
@@ -71,4 +170,3 @@ else
         }
     </div>
 }
-

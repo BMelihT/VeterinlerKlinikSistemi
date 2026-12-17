@@ -2,6 +2,14 @@
 @{
     ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
     var adminMi = User.IsInRole(Roller.Admin);
+    var mevcutTur = Model.Tur?.Trim() ?? string.Empty;
+    var standartSeciliMi = string.IsNullOrEmpty(mevcutTur) ||
+                           HayvanIkonYardimcisi.StandartTurler.Any(t => string.Equals(t, mevcutTur, StringComparison.OrdinalIgnoreCase));
+    var seciliDropdownDegeri = string.IsNullOrEmpty(mevcutTur)
+        ? "Kedi"
+        : (standartSeciliMi
+            ? HayvanIkonYardimcisi.StandartTurler.First(t => string.Equals(t, mevcutTur, StringComparison.OrdinalIgnoreCase))
+            : "__diger__");
 }
 
 <div class="row justify-content-center">
@@ -9,7 +17,7 @@
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body p-4 p-md-5">
                 <h1 class="h4 fw-bold mb-1">Yeni Evcil Hayvan Kaydet</h1>
-                <p class="text-muted small mb-4">Evcil hayvanın tür, ırk, doğum tarihi, kilo ve isteğe bağlı fotoğrafını giriniz.</p>
+                <p class="text-muted small mb-4">Evcil hayvanın türünü listeden seçin (veya Diğer ile kendiniz yazın), ırk ve kilo bilgilerini giriniz.</p>
 
                 <form asp-action="Ekle" method="post" enctype="multipart/form-data" novalidate>
                     @Html.AntiForgeryToken()
@@ -26,19 +34,35 @@
 
                     <div class="mb-3">
                         <label asp-for="Ad" class="form-label fw-semibold"></label>
-                        <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk, Karabaş, Boncuk" />
+                        <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk, Duman, Karabaş, Boncuk" />
                         <span asp-validation-for="Ad" class="text-danger small"></span>
                     </div>
 
                     <div class="row g-3 mb-3">
                         <div class="col-sm-6">
-                            <label asp-for="Tur" class="form-label fw-semibold"></label>
-                            <input asp-for="Tur" class="form-control" placeholder="Örn: Kedi, Köpek, Kuş, Tavşan" />
+                            <label asp-for="Tur" class="form-label fw-semibold d-flex align-items-center gap-2">
+                                <span>Tür</span>
+                                <span id="turIkonOnizleme" class="hayvan-tur-onizleme">
+                                    @HayvanIkonYardimcisi.BasIkonu(string.IsNullOrEmpty(mevcutTur) ? "Kedi" : mevcutTur, 18)
+                                </span>
+                            </label>
+                            <select id="turHazirSecim" class="form-select">
+                                @foreach (var t in HayvanIkonYardimcisi.StandartTurler)
+                                {
+                                    <option value="@t" selected="@(seciliDropdownDegeri == t)">@t</option>
+                                }
+                                <option value="__diger__" selected="@(seciliDropdownDegeri == "__diger__")">Diğer (Kendim Yazacağım)</option>
+                            </select>
+                            <div id="ozelTurKapsayici" class="mt-2 @(seciliDropdownDegeri == "__diger__" ? "" : "d-none")">
+                                <input asp-for="Tur" id="turGercekGirdi" class="form-control"
+                                       value="@(string.IsNullOrEmpty(mevcutTur) ? "Kedi" : mevcutTur)"
+                                       placeholder="Tür adını yazınız (ör. İguana, Gelincik, Papağan)..." />
+                            </div>
                             <span asp-validation-for="Tur" class="text-danger small"></span>
                         </div>
                         <div class="col-sm-6">
                             <label asp-for="Irk" class="form-label fw-semibold"></label>
-                            <input asp-for="Irk" class="form-control" placeholder="Örn: British Shorthair, Tekir" />
+                            <input asp-for="Irk" class="form-control" placeholder="Örn: Van Kedisi, British Shorthair, Golden" />
                             <span asp-validation-for="Irk" class="text-danger small"></span>
                         </div>
                     </div>
@@ -75,5 +99,23 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-}
+    <script>
+        (function () {
+            var secim = document.getElementById("turHazirSecim");
+            var kapsayici = document.getElementById("ozelTurKapsayici");
+            var girdi = document.getElementById("turGercekGirdi");
+            if (!secim || !kapsayici || !girdi) return;
 
+            secim.addEventListener("change", function () {
+                if (secim.value === "__diger__") {
+                    kapsayici.classList.remove("d-none");
+                    girdi.value = "";
+                    girdi.focus();
+                } else {
+                    kapsayici.classList.add("d-none");
+                    girdi.value = secim.value;
+                }
+            });
+        })();
+    </script>
+}

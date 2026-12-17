@@ -2,6 +2,11 @@
 @{
     ViewData["Title"] = "Evcil Hayvan Düzenle";
     var adminMi = User.IsInRole(Roller.Admin);
+    var mevcutTur = Model.Tur?.Trim() ?? string.Empty;
+    var standartSeciliMi = HayvanIkonYardimcisi.StandartTurler.Any(t => string.Equals(t, mevcutTur, StringComparison.OrdinalIgnoreCase));
+    var seciliDropdownDegeri = standartSeciliMi
+        ? HayvanIkonYardimcisi.StandartTurler.First(t => string.Equals(t, mevcutTur, StringComparison.OrdinalIgnoreCase))
+        : "__diger__";
 }
 
 <div class="row justify-content-center">
@@ -9,7 +14,7 @@
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body p-4 p-md-5">
                 <h1 class="h4 fw-bold mb-1">Evcil Hayvan Bilgilerini Düzenle</h1>
-                <p class="text-muted small mb-4">Kilo, kimlik bilgileri veya fotoğrafı güncelleyebilirsiniz.</p>
+                <p class="text-muted small mb-4">Tür, ırk, kilo veya fotoğraf bilgilerini güncelleyebilirsiniz.</p>
 
                 <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate>
                     @Html.AntiForgeryToken()
@@ -33,8 +38,23 @@
 
                     <div class="row g-3 mb-3">
                         <div class="col-sm-6">
-                            <label asp-for="Tur" class="form-label fw-semibold"></label>
-                            <input asp-for="Tur" class="form-control" />
+                            <label asp-for="Tur" class="form-label fw-semibold d-flex align-items-center gap-2">
+                                <span>Tür</span>
+                                <span class="hayvan-tur-onizleme">
+                                    @HayvanIkonYardimcisi.BasIkonu(mevcutTur, 18)
+                                </span>
+                            </label>
+                            <select id="turHazirSecim" class="form-select">
+                                @foreach (var t in HayvanIkonYardimcisi.StandartTurler)
+                                {
+                                    <option value="@t" selected="@(seciliDropdownDegeri == t)">@t</option>
+                                }
+                                <option value="__diger__" selected="@(seciliDropdownDegeri == "__diger__")">Diğer (Kendim Yazacağım)</option>
+                            </select>
+                            <div id="ozelTurKapsayici" class="mt-2 @(seciliDropdownDegeri == "__diger__" ? "" : "d-none")">
+                                <input asp-for="Tur" id="turGercekGirdi" class="form-control"
+                                       placeholder="Tür adını yazınız (ör. İguana, Gelincik, Papağan)..." />
+                            </div>
                             <span asp-validation-for="Tur" class="text-danger small"></span>
                         </div>
                         <div class="col-sm-6">
@@ -90,5 +110,25 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-}
+    <script>
+        (function () {
+            var secim = document.getElementById("turHazirSecim");
+            var kapsayici = document.getElementById("ozelTurKapsayici");
+            var girdi = document.getElementById("turGercekGirdi");
+            if (!secim || !kapsayici || !girdi) return;
 
+            secim.addEventListener("change", function () {
+                if (secim.value === "__diger__") {
+                    kapsayici.classList.remove("d-none");
+                    if (@(standartSeciliMi ? "true" : "false")) {
+                        girdi.value = "";
+                    }
+                    girdi.focus();
+                } else {
+                    kapsayici.classList.add("d-none");
+                    girdi.value = secim.value;
+                }
+            });
+        })();
+    </script>
+}

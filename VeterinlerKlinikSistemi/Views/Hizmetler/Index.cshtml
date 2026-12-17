@@ -2,29 +2,45 @@
 @{
     ViewData["Title"] = "Hizmetler";
     var adminMi = User.IsInRole(Roller.Admin);
+    var randevuAlabilirMi = User.Identity?.IsAuthenticated == true && (User.IsInRole(Roller.Uye) || adminMi);
     int? seciliKlinikId = ViewBag.SeciliKlinikId;
+    string? seciliSehir = ViewBag.SeciliSehir;
+    string? arama = ViewBag.Arama;
+    string? siralama = ViewBag.Siralama;
     var klinikler = ViewBag.Klinikler as List<Klinik> ?? new List<Klinik>();
+    var sehirler = ViewBag.Sehirler as List<string> ?? new List<string>();
+    var filtreVarMi = seciliKlinikId.HasValue || !string.IsNullOrWhiteSpace(seciliSehir)
+                      || !string.IsNullOrWhiteSpace(arama) || !string.IsNullOrWhiteSpace(siralama);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<div class="sayfa-baslik-paneli d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
+        <span class="ust-etiket">Muayene &bull; Aşı &bull; Cerrahi</span>
         <h1 class="h3 fw-bold mb-1">Klinik Hizmetleri</h1>
-        <p class="text-muted small mb-0">Muayene, aşı, cerrahi, diş temizliği ve bakım hizmetlerinin süre ve ücret listesi.</p>
+        <p class="text-muted small mb-0">Şehir, klinik, süre ve ücret kriterlerine göre tüm veteriner hizmetlerini karşılaştırın.</p>
     </div>
     @if (adminMi)
     {
-        <a asp-action="Ekle" asp-route-klinikId="@seciliKlinikId" class="btn btn-vet fw-semibold">+ Yeni Hizmet Ekle</a>
+        <a asp-action="Ekle" asp-route-klinikId="@seciliKlinikId" class="btn btn-vet fw-semibold px-4">+ Yeni Hizmet Ekle</a>
     }
 </div>
 
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-body py-3">
-        <form method="get" asp-action="Index" class="row g-2 align-items-center">
-            <div class="col-sm-auto">
-                <label for="klinikFiltre" class="col-form-label small fw-semibold">Kliniğe Göre Filtrele:</label>
+<div class="card filtre-karti border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Şehir</label>
+                <select name="sehir" class="form-select form-select-sm">
+                    <option value="">Tüm Şehirler</option>
+                    @foreach (var s in sehirler)
+                    {
+                        <option value="@s" selected="@(string.Equals(seciliSehir, s, StringComparison.OrdinalIgnoreCase))">@s</option>
+                    }
+                </select>
             </div>
-            <div class="col-sm-5 col-md-4">
-                <select id="klinikFiltre" name="klinikId" class="form-select form-select-sm" onchange="this.form.submit()">
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Klinik</label>
+                <select name="klinikId" class="form-select form-select-sm">
                     <option value="">Tüm Klinikler</option>
                     @foreach (var k in klinikler)
                     {
@@ -32,59 +48,79 @@
                     }
                 </select>
             </div>
-            @if (seciliKlinikId.HasValue)
-            {
-                <div class="col-sm-auto">
-                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Filtreyi Temizle</a>
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label small fw-semibold text-secondary mb-1">Hizmet Ara</label>
+                <input type="text" name="arama" value="@arama" class="form-control form-control-sm"
+                       placeholder="Örn: aşı, diş, kısırlaştırma, check-up..." />
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Sıralama</label>
+                <div class="input-group input-group-sm">
+                    <select name="siralama" class="form-select">
+                        <option value="">Kliniğe Göre</option>
+                        <option value="ucret_artan" selected="@(siralama == "ucret_artan")">Ücret (Artan)</option>
+                        <option value="ucret_azalan" selected="@(siralama == "ucret_azalan")">Ücret (Azalan)</option>
+                        <option value="sure_kisa" selected="@(siralama == "sure_kisa")">Süre (Kısa &rarr; Uzun)</option>
+                    </select>
+                    <button type="submit" class="btn btn-vet px-3">Uygula</button>
+                    @if (filtreVarMi)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary">Sıfırla</a>
+                    }
                 </div>
-            }
+            </div>
         </form>
     </div>
 </div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info shadow-sm">
-        Seçilen kriterlere uygun hizmet bulunamadı.
+    <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+        <div class="card-body">
+            <h5 class="fw-bold mb-1">Seçilen kriterlere uygun hizmet bulunamadı</h5>
+            <p class="text-muted small mb-3">Filtreleri temizleyerek tüm klinik hizmetlerini görüntüleyebilirsiniz.</p>
+            <a asp-action="Index" class="btn btn-outline-vet btn-sm">Tüm Hizmetleri Göster</a>
+        </div>
     </div>
 }
 else
 {
-    <div class="card border-0 shadow-sm rounded-4">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Hizmet Adı</th>
-                        <th>Klinik</th>
+                        <th class="ps-4">Hizmet Adı</th>
+                        <th>Klinik &amp; Şehir</th>
                         <th>Süre</th>
                         <th>Ücret</th>
                         <th>Durum</th>
-                        @if (adminMi)
-                        {
-                            <th class="text-end">İşlemler</th>
-                        }
+                        <th class="text-end pe-4">İşlem</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var hizmet in Model)
                     {
+                        var sehirAdi = KonumYardimcisi.SehirCikar(hizmet.Klinik.Adres);
                         <tr>
-                            <td>
-                                <div class="fw-semibold">@hizmet.Ad</div>
+                            <td class="ps-4 py-3">
+                                <div class="fw-bold text-dark">@hizmet.Ad</div>
                                 @if (!string.IsNullOrWhiteSpace(hizmet.Aciklama))
                                 {
                                     <div class="text-muted small">@hizmet.Aciklama</div>
                                 }
                             </td>
                             <td>
+                                <span class="sehir-rozeti me-1">@sehirAdi</span>
                                 <a asp-controller="Klinikler" asp-action="Detay" asp-route-id="@hizmet.KlinikId"
-                                   class="text-decoration-none">
+                                   class="text-decoration-none link-vet fw-medium">
                                     @hizmet.Klinik.Ad
                                 </a>
                             </td>
-                            <td>@hizmet.SureDakika dk</td>
-                            <td class="fw-semibold">@hizmet.Ucret.ToString("N2") TL</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">@hizmet.SureDakika dk</span>
+                            </td>
+                            <td class="fw-bold text-dark">@hizmet.Ucret.ToString("N2") ₺</td>
                             <td>
                                 @if (hizmet.AktifMi)
                                 {
@@ -95,13 +131,17 @@ else
                                     <span class="badge bg-secondary-subtle text-secondary border">Pasif</span>
                                 }
                             </td>
-                            @if (adminMi)
-                            {
-                                <td class="text-end">
+                            <td class="text-end pe-4">
+                                @if (randevuAlabilirMi && hizmet.AktifMi)
+                                {
+                                    <a asp-controller="Randevular" asp-action="Olustur" class="btn btn-outline-vet btn-sm">Randevu Al</a>
+                                }
+                                @if (adminMi)
+                                {
                                     <a asp-action="Duzenle" asp-route-id="@hizmet.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
                                     <a asp-action="Sil" asp-route-id="@hizmet.Id" class="btn btn-outline-danger btn-sm">Sil</a>
-                                </td>
-                            }
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -109,4 +149,3 @@ else
         </div>
     </div>
 }
-

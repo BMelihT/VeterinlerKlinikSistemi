@@ -1,113 +1,231 @@
 ﻿@{
     var aktifKontrolcu = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var aktifAksiyon = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var kullaniciAdi = User.Identity?.Name ?? "Hesabım";
+    var kisaAd = kullaniciAdi.Contains('@') ? kullaniciAdi.Split('@')[0] : kullaniciAdi;
+    if (kisaAd.Length > 14)
+    {
+        kisaAd = kisaAd[..14];
+    }
+    var basHarf = !string.IsNullOrWhiteSpace(kisaAd) ? char.ToUpperInvariant(kisaAd[0]).ToString() : "K";
+    var musaitlikSayfasiMi = aktifKontrolcu == "Veterinerler" && aktifAksiyon == "BenimMusaitliklerim";
 }
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Veteriner Klinik Sistemi</title>
+    <title>@ViewData["Title"] - PatiKlinik Veteriner Sistemi</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Ccircle cx='10' cy='11.5' r='2.4' fill='%23fff'/%3E%3Ccircle cx='16' cy='9' r='2.5' fill='%23fff'/%3E%3Ccircle cx='22' cy='11.5' r='2.4' fill='%23fff'/%3E%3Ccircle cx='24.8' cy='16.5' r='2' fill='%2399f6e4'/%3E%3Cpath d='M16 14.8c-3.6 0-6.5 2.7-6.5 5.8 0 2.2 1.7 3.8 3.9 3.8 1.1 0 1.9-.4 2.6-.4s1.5.4 2.6.4c2.2 0 3.9-1.6 3.9-3.8 0-3.1-2.9-5.8-6.5-5.8z' fill='%23fff'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VeterinlerKlinikSistemi.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark navbar-vet shadow-sm">
-            <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
-                    <span class="badge bg-light text-dark rounded-pill px-2 py-1">VET</span>
-                    <span>Veteriner Klinik Sistemi</span>
+    <div id="patiGecisCubugu" class="pati-gecis-cubugu" aria-hidden="true">
+        <span class="gecis-patisi">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="7.5" cy="8" r="2.1"/>
+                <circle cx="12" cy="6" r="2.2"/>
+                <circle cx="16.5" cy="8" r="2.1"/>
+                <circle cx="19.2" cy="12.2" r="1.7"/>
+                <path d="M12 11.2c-2.9 0-5.3 2.2-5.3 4.8 0 1.8 1.4 3.1 3.2 3.1.9 0 1.5-.3 2.1-.3s1.2.3 2.1.3c1.8 0 3.2-1.3 3.2-3.1 0-2.6-2.4-4.8-5.3-4.8z"/>
+            </svg>
+        </span>
+    </div>
+
+    <header class="sticky-top ust-bar-sarici">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-vet">
+            <div class="container-xxl">
+                <a class="navbar-brand marka-baglantisi d-flex align-items-center gap-2 py-1 me-lg-3" asp-controller="Home" asp-action="Index">
+                    <span class="marka-pati-kutusu d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+                        <svg class="marka-pati-svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            <circle class="pati-parmak p1" cx="6.8" cy="8.6" r="2.1"/>
+                            <circle class="pati-parmak p2" cx="11.2" cy="6.2" r="2.2"/>
+                            <circle class="pati-parmak p3" cx="15.8" cy="7.2" r="2.1"/>
+                            <circle class="pati-parmak p4" cx="18.8" cy="11.2" r="1.8"/>
+                            <path class="pati-taban" d="M12.2 11.3c-3.1 0-5.6 2.3-5.6 5.1 0 1.9 1.5 3.3 3.4 3.3 1 0 1.6-.4 2.2-.4s1.2.4 2.2.4c1.9 0 3.4-1.4 3.4-3.3 0-2.8-2.5-5.1-5.6-5.1z"/>
+                        </svg>
+                    </span>
+                    <span class="d-flex flex-column lh-1">
+                        <span class="marka-baslik">PatiKlinik</span>
+                        <span class="marka-alt-baslik">Veteriner &amp; Hasta Takip</span>
+                    </span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
                         aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü Aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+
                 <div class="collapse navbar-collapse" id="anaMenu">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav ana-menu-listesi me-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
                         <li class="nav-item">
-                            <a class="nav-link @(aktifKontrolcu == "Home" ? "aktif-menu" : "")" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link menu-baglantisi menu-iz-hedefi @(aktifKontrolcu == "Home" ? "aktif-menu aktif-iz-hedefi" : "")"
+                               asp-controller="Home" asp-action="Index">
+                                <svg class="menu-pati" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
+                                <span>Ana Sayfa</span>
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(aktifKontrolcu == "Klinikler" ? "aktif-menu" : "")" asp-controller="Klinikler" asp-action="Index">Klinikler</a>
+                            <a class="nav-link menu-baglantisi menu-iz-hedefi @(aktifKontrolcu == "Klinikler" ? "aktif-menu aktif-iz-hedefi" : "")"
+                               asp-controller="Klinikler" asp-action="Index">
+                                <svg class="menu-pati" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
+                                <span>Klinikler</span>
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(aktifKontrolcu == "Hizmetler" ? "aktif-menu" : "")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+                            <a class="nav-link menu-baglantisi menu-iz-hedefi @(aktifKontrolcu == "Hizmetler" ? "aktif-menu aktif-iz-hedefi" : "")"
+                               asp-controller="Hizmetler" asp-action="Index">
+                                <svg class="menu-pati" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
+                                <span>Hizmetler</span>
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(aktifKontrolcu == "Veterinerler" ? "aktif-menu" : "")" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+                            <a class="nav-link menu-baglantisi menu-iz-hedefi @(aktifKontrolcu == "Veterinerler" && !musaitlikSayfasiMi ? "aktif-menu aktif-iz-hedefi" : "")"
+                               asp-controller="Veterinerler" asp-action="Index">
+                                <svg class="menu-pati" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
+                                <span>Veterinerler</span>
+                            </a>
                         </li>
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link @(aktifKontrolcu == "EvcilHayvanlar" ? "aktif-menu" : "")" asp-controller="EvcilHayvanlar" asp-action="Index">
-                                    @(User.IsInRole(Roller.Uye) ? "Evcil Hayvanlarım" : "Evcil Hayvanlar")
+                                <a class="nav-link menu-baglantisi menu-iz-hedefi @(aktifKontrolcu == "EvcilHayvanlar" ? "aktif-menu aktif-iz-hedefi" : "")"
+                                   asp-controller="EvcilHayvanlar" asp-action="Index">
+                                    <svg class="menu-pati" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
+                                    <span>@(User.IsInRole(Roller.Uye) ? "Dostlarım" : "Hayvanlar")</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @(aktifKontrolcu == "Asilar" ? "aktif-menu" : "")" asp-controller="Asilar" asp-action="Index">Aşı Takvimi</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(aktifKontrolcu == "Randevular" ? "aktif-menu" : "")" asp-controller="Randevular" asp-action="Index">
-                                    @(User.IsInRole(Roller.Admin) ? "Tüm Randevular" : "Randevularım")
+                                <a class="nav-link menu-baglantisi menu-iz-hedefi @(aktifKontrolcu == "Asilar" ? "aktif-menu aktif-iz-hedefi" : "")"
+                                   asp-controller="Asilar" asp-action="Index">
+                                    <svg class="menu-pati" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
+                                    <span>Aşı Takvimi</span>
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-baglantisi menu-iz-hedefi @(aktifKontrolcu == "Randevular" ? "aktif-menu aktif-iz-hedefi" : "")"
+                                   asp-controller="Randevular" asp-action="Index">
+                                    <svg class="menu-pati" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
+                                    <span>@(User.IsInRole(Roller.Admin) ? "Randevular" : "Randevularım")</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
 
-                            if (User.IsInRole(Roller.Admin))
+                    <ul class="navbar-nav sag-menu-listesi ms-auto align-items-lg-center gap-2 ps-lg-3">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole(Roller.Admin))
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link text-warning fw-semibold" asp-controller="Yonetim" asp-action="Index">
-                                        Yönetim Paneli
+                                <li class="nav-item me-lg-1">
+                                    <a class="nav-link yonetim-kapsulu menu-iz-hedefi @(aktifKontrolcu == "Yonetim" ? "aktif-yonetim aktif-iz-hedefi" : "")"
+                                       asp-controller="Yonetim" asp-action="Index">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                                        </svg>
+                                        <span>Yönetim</span>
                                     </a>
                                 </li>
                             }
                             else if (User.IsInRole(Roller.Veteriner))
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link text-info fw-semibold" asp-controller="Veterinerler" asp-action="BenimMusaitliklerim">
-                                        Müsaitlik Saatlerim
+                                <li class="nav-item me-lg-1">
+                                    <a class="nav-link hekim-kapsulu menu-iz-hedefi @(musaitlikSayfasiMi ? "aktif-hekim aktif-iz-hedefi" : "")"
+                                       asp-controller="Veterinerler" asp-action="BenimMusaitliklerim">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="9"></circle>
+                                            <polyline points="12 7 12 12 15 14"></polyline>
+                                        </svg>
+                                        <span>Saatlerim</span>
                                     </a>
                                 </li>
                             }
-                        }
-                    </ul>
 
-                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link d-flex align-items-center gap-2" asp-controller="Hesap" asp-action="Profil">
-                                    <span>@User.Identity.Name</span>
+                            @await Component.InvokeAsync("BildirimKutusu")
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle kullanici-kapsulu menu-iz-hedefi @(aktifKontrolcu == "Hesap" ? "aktif-iz-hedefi" : "") d-inline-flex align-items-center gap-2"
+                                   href="#" id="hesapMenuTetikleyici" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="kullanici-harf">@basHarf</span>
+                                    <span class="small fw-semibold text-white">@kisaAd</span>
                                     @if (User.IsInRole(Roller.Admin))
                                     {
                                         <span class="badge bg-warning text-dark rol-rozeti">Admin</span>
                                     }
                                     else if (User.IsInRole(Roller.Veteriner))
                                     {
-                                        <span class="badge bg-info text-dark rol-rozeti">Veteriner</span>
+                                        <span class="badge bg-info text-dark rol-rozeti">Hekim</span>
                                     }
                                     else
                                     {
                                         <span class="badge bg-light text-dark rol-rozeti">Üye</span>
                                     }
                                 </a>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-outline-light btn-sm">Çıkış Yap</button>
-                                </form>
+
+                                <ul class="dropdown-menu dropdown-menu-end hesap-acilir-menu shadow-lg border-0 mt-2 p-2" aria-labelledby="hesapMenuTetikleyici">
+                                    <li class="px-3 py-2 border-bottom mb-1">
+                                        <div class="fw-bold text-dark small text-truncate">@kullaniciAdi</div>
+                                        <div class="text-muted" style="font-size: 0.74rem;">
+                                            @(User.IsInRole(Roller.Admin) ? "Sistem Yöneticisi" : User.IsInRole(Roller.Veteriner) ? "Veteriner Hekim" : "Hayvan Sahibi Üye")
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item rounded-3 small py-2 fw-medium" asp-controller="Hesap" asp-action="Profil">
+                                            Profilim &amp; MCP Anahtarı
+                                        </a>
+                                    </li>
+                                    @if (User.IsInRole(Roller.Admin))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item rounded-3 small py-2 fw-medium" asp-controller="Yonetim" asp-action="Index">
+                                                Yönetim ve Ciro Paneli
+                                            </a>
+                                        </li>
+                                    }
+                                    @if (User.IsInRole(Roller.Veteriner))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item rounded-3 small py-2 fw-medium" asp-controller="Veterinerler" asp-action="BenimMusaitliklerim">
+                                                Müsaitlik Saatlerim
+                                            </a>
+                                        </li>
+                                    }
+                                    <li>
+                                        <a class="dropdown-item rounded-3 small py-2 fw-medium" asp-controller="Randevular" asp-action="Index">
+                                            @(User.IsInRole(Roller.Admin) ? "Tüm Randevular" : "Randevularım")
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-1" /></li>
+                                    <li>
+                                        <form asp-controller="Hesap" asp-action="Cikis" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item rounded-3 small py-2 text-danger fw-semibold">
+                                                Çıkış Yap
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                                <a class="nav-link menu-iz-hedefi @(aktifKontrolcu == "Hesap" && aktifAksiyon == "Giris" ? "aktif-iz-hedefi" : "") text-white fw-medium px-3"
+                                   asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-light btn-sm text-dark fw-semibold px-3" asp-controller="Hesap" asp-action="Kayit">
+                                <a class="btn btn-kayit menu-iz-hedefi @(aktifKontrolcu == "Hesap" && aktifAksiyon == "Kayit" ? "aktif-iz-hedefi" : "") btn-sm fw-bold px-3"
+                                   asp-controller="Hesap" asp-action="Kayit">
                                     Kayıt Ol
                                 </a>
                             </li>
@@ -116,20 +234,26 @@
                 </div>
             </div>
         </nav>
+
+        <div class="pati-yuruyus-kusagi d-none d-lg-block" aria-hidden="true">
+            <div class="container-xxl">
+                <div id="menuPatiYolu" class="menu-pati-yolu"></div>
+            </div>
+        </div>
     </header>
 
-    <main class="container py-4">
+    <main class="container py-4 sayfa-icerik-animasyonu">
         @if (TempData["Basari"] is string basariMesaji)
         {
-            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                @basariMesaji
+            <div class="alert alert-success alert-dismissible fade show border-0 rounded-4 shadow-sm" role="alert">
+                <strong>Başarılı:</strong> @basariMesaji
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
             </div>
         }
         @if (TempData["Hata"] is string hataMesaji)
         {
-            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                @hataMesaji
+            <div class="alert alert-danger alert-dismissible fade show border-0 rounded-4 shadow-sm" role="alert">
+                <strong>Uyarı:</strong> @hataMesaji
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
             </div>
         }
@@ -137,13 +261,21 @@
         @RenderBody()
     </main>
 
-    <footer class="footer-vet py-3 mt-auto text-muted small">
-        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-            <span>
-                &copy; 2026 - Veteriner Kliniği Randevu ve Hasta Takip Sistemi &bull;
-                <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-muted">Gizlilik ve Güvenlik</a>
-            </span>
-            <span>ASP.NET Core MVC (.NET 10) &bull; SQL Server &bull; REST API &bull; MCP</span>
+    <footer class="footer-vet py-4 mt-auto text-muted small">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="footer-pati" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><circle cx="19" cy="12" r="1.6"/>
+                        <path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/>
+                    </svg>
+                </span>
+                <span>
+                    &copy; 2026 <strong>PatiKlinik</strong> &mdash; Veteriner Kliniği Randevu ve Hasta Takip Sistemi &bull;
+                    <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none link-vet">Gizlilik ve Güvenlik</a>
+                </span>
+            </div>
+            <span class="text-secondary">ASP.NET Core MVC (.NET 10) &bull; SQL Server &bull; REST API &bull; MCP</span>
         </div>
     </footer>
 

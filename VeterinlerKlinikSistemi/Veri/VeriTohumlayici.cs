@@ -36,7 +36,7 @@ namespace VeterinlerKlinikSistemi.Veri
                     }
                 }
 
-                // 2) Varsayilan Admin hesabi 
+                // 2) Varsayilan Admin hesabi
                 var adminEposta = yapilandirma["VarsayilanAdmin:Eposta"] ?? "b241200066@sakarya.edu.tr";
                 await KullaniciOlusturVeyaGetirAsync(
                     kullaniciYoneticisi,
@@ -201,7 +201,7 @@ namespace VeterinlerKlinikSistemi.Veri
                         });
                     }
 
-                    // Ornek evcil hayvan (Pamuk) ve asi gecmisi
+                    // Ornek evcil hayvan (Pamuk - Van Kedisi) ve asi gecmisi
                     if (uyeKullanici is not null)
                     {
                         var pamuk = new EvcilHayvan
@@ -209,9 +209,9 @@ namespace VeterinlerKlinikSistemi.Veri
                             SahipId = uyeKullanici.Id,
                             Ad = "Pamuk",
                             Tur = "Kedi",
-                            Irk = "British Shorthair",
+                            Irk = "Van Kedisi",
                             DogumTarihi = new DateOnly(2024, 5, 14),
-                            Kilo = 4.20m
+                            Kilo = 3.90m
                         };
 
                         db.EvcilHayvanlar.Add(pamuk);
@@ -233,9 +233,109 @@ namespace VeterinlerKlinikSistemi.Veri
                                 VeterinerId = vet1.Id,
                                 AsiAdi = "Karma Aşı (FVRCP)",
                                 YapildigiTarih = DateOnly.FromDateTime(DateTime.Today.AddMonths(-11)),
-                                SonrakiDozTarihi = DateOnly.FromDateTime(DateTime.Today.AddDays(20)),
+                                SonrakiDozTarihi = DateOnly.FromDateTime(DateTime.Today.AddDays(14)),
                                 Notlar = "Yan etki gözlenmedi."
                             });
+                    }
+
+                    await db.SaveChangesAsync();
+                }
+
+                // 6) Mevcut ve yeni kurulumlar icin veri zenginlestirme (Pamuk irk duzeltmesi, Duman British ve Kocaeli klinigi)
+                var eskiPamuk = await db.EvcilHayvanlar
+                    .FirstOrDefaultAsync(h => h.Ad == "Pamuk" && h.Irk == "British Shorthair");
+                if (eskiPamuk is not null)
+                {
+                    eskiPamuk.Irk = "Van Kedisi";
+                    await db.SaveChangesAsync();
+                }
+
+                if (uyeKullanici is not null &&
+                    !await db.EvcilHayvanlar.AnyAsync(h => h.SahipId == uyeKullanici.Id && h.Ad == "Duman"))
+                {
+                    var duman = new EvcilHayvan
+                    {
+                        SahipId = uyeKullanici.Id,
+                        Ad = "Duman",
+                        Tur = "Kedi",
+                        Irk = "British Shorthair",
+                        DogumTarihi = new DateOnly(2023, 11, 20),
+                        Kilo = 4.80m
+                    };
+
+                    db.EvcilHayvanlar.Add(duman);
+                    await db.SaveChangesAsync();
+
+                    var varsayilanHekim = await db.Veterinerler.FirstOrDefaultAsync();
+                    db.AsiKayitlari.Add(new AsiKaydi
+                    {
+                        EvcilHayvanId = duman.Id,
+                        VeterinerId = varsayilanHekim?.Id,
+                        AsiAdi = "İç-Dış Parazit Uygulaması",
+                        YapildigiTarih = DateOnly.FromDateTime(DateTime.Today.AddMonths(-2)),
+                        SonrakiDozTarihi = DateOnly.FromDateTime(DateTime.Today.AddDays(5)),
+                        Notlar = "3 aylık koruyucu parazit tekrar dozu yaklaşıyor."
+                    });
+                    await db.SaveChangesAsync();
+                }
+
+                if (!await db.Klinikler.AnyAsync(k => k.Ad == "PatiPark Kocaeli Veteriner Kliniği"))
+                {
+                    var klinikKocaeli = new Klinik
+                    {
+                        Ad = "PatiPark Kocaeli Veteriner Kliniği",
+                        Adres = "Yenişehir Mah. Demokrasi Bulvarı No:24 İzmit / Kocaeli",
+                        Telefon = "0262 311 40 40",
+                        Eposta = "iletisim@patiparkkocaeli.com",
+                        AcilisSaati = new TimeOnly(8, 30),
+                        KapanisSaati = new TimeOnly(20, 0),
+                        AktifMi = true
+                    };
+                    db.Klinikler.Add(klinikKocaeli);
+                    await db.SaveChangesAsync();
+
+                    var hizmetCheckup = new Hizmet
+                    {
+                        KlinikId = klinikKocaeli.Id,
+                        Ad = "Kapsamlı Check-Up ve Kan Tahlili",
+                        Aciklama = "Hemogram, biyokimya paneli ve detaylı iç hastalıkları kontrolü.",
+                        SureDakika = 45,
+                        Ucret = 1650m
+                    };
+                    var hizmetDerma = new Hizmet
+                    {
+                        KlinikId = klinikKocaeli.Id,
+                        Ad = "Dermatoloji ve Alerji Muayenesi",
+                        Aciklama = "Deri kazıntısı, mantar testi ve tüy sağlığı değerlendirmesi.",
+                        SureDakika = 35,
+                        Ucret = 900m
+                    };
+                    db.Hizmetler.AddRange(hizmetCheckup, hizmetDerma);
+                    await db.SaveChangesAsync();
+
+                    var vetKocaeli = new Veteriner
+                    {
+                        KlinikId = klinikKocaeli.Id,
+                        AdSoyad = "Vet. Hek. Canan Yıldız",
+                        UzmanlikAlanlari = "Küçük Hayvan, Dermatoloji, Check-Up",
+                        Biyografi = "Kedi ve köpek dermatolojisi ile erken tanı laboratuvar uygulamaları uzmanı."
+                    };
+                    db.Veterinerler.Add(vetKocaeli);
+                    await db.SaveChangesAsync();
+
+                    db.VeterinerHizmetleri.AddRange(
+                        new VeterinerHizmet { VeterinerId = vetKocaeli.Id, HizmetId = hizmetCheckup.Id },
+                        new VeterinerHizmet { VeterinerId = vetKocaeli.Id, HizmetId = hizmetDerma.Id });
+
+                    foreach (var gun in new[] { DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday })
+                    {
+                        db.VeterinerMusaitlikleri.Add(new VeterinerMusaitlik
+                        {
+                            VeterinerId = vetKocaeli.Id,
+                            Gun = gun,
+                            BaslangicSaati = new TimeOnly(9, 30),
+                            BitisSaati = new TimeOnly(19, 0)
+                        });
                     }
 
                     await db.SaveChangesAsync();
@@ -292,4 +392,3 @@ namespace VeterinlerKlinikSistemi.Veri
         }
     }
 }
-

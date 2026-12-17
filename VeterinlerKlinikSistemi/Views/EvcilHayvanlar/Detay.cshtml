@@ -10,7 +10,10 @@
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <h1 class="h3 fw-bold mb-0">@Model.Ad</h1>
-            <span class="badge bg-success-subtle text-success border border-success-subtle">@Model.Tur</span>
+            <span class="tur-etiketi d-inline-flex align-items-center gap-1">
+                @HayvanIkonYardimcisi.BasIkonu(Model.Tur, 16)
+                <span>@Model.Tur</span>
+            </span>
         </div>
         <p class="text-muted small mb-0">@Model.Irk &bull; Sahibi: @Model.Sahip.AdSoyad</p>
     </div>
@@ -50,7 +53,10 @@
                     <dd class="col-7 fw-semibold">@Model.Ad</dd>
 
                     <dt class="col-5 text-muted">Tür / Irk</dt>
-                    <dd class="col-7">@Model.Tur / @Model.Irk</dd>
+                    <dd class="col-7 d-flex align-items-center gap-1">
+                        @HayvanIkonYardimcisi.BasIkonu(Model.Tur, 15)
+                        <span>@Model.Tur / @Model.Irk</span>
+                    </dd>
 
                     <dt class="col-5 text-muted">Doğum Tarihi</dt>
                     <dd class="col-7">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>

@@ -1,44 +1,59 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
 - **Proje Başlığı:** Veteriner Kliniği Randevu ve Hasta Takip Sistemi
-- **Öğrenci Numarası - Adı Soyadı:** B241200066 - [Ad Soyad]
-- **Ders Grubu:** [Ders Grubu]
+- **Öğrenci Numarası - Adı Soyadı:** B241200066 - Burhan Melih Taşcıoğlu
+- **Ders Grubu:** 1A
 - **GitHub Bağlantısı:** https://github.com/BMelihT/VeterinlerKlinikSistemi
 
 ---
 
-## 1. Proje Hakkında
+## 1. Proje Tanıtımı
 
-Bu proje, **ASP.NET Core MVC (.NET 10 LTS)** ve **Entity Framework Core (SQL Server / Code First)** kullanılarak geliştirilmiş çoklu klinik destekli bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi** uygulamasıdır.
+**PatiKlinik — Veteriner Kliniği Randevu ve Hasta Takip Sistemi**, **ASP.NET Core MVC (.NET 10 LTS)**, **Entity Framework Core (Code First & SQL Server)**, **ASP.NET Core Identity**, **LINQ destekli REST API** ve **Model Context Protocol (MCP)** kullanılarak geliştirilmiş kapsamlı bir klinik yönetim ve hasta takip platformudur.
 
-Sistem; veteriner kliniklerinin çalışma saatleri ve hizmetlerini, veteriner hekimlerin uzmanlık alanları ve haftalık müsaitlik takvimlerini, evcil hayvanların muayene/aşı geçmişlerini ve çakışma kontrollü randevu süreçlerini tek bir çatı altında yönetir. Ayrıca dış istemciler ve yönetim raporları için **LINQ + DTO tabanlı REST API** uçları ile yapay zekâ asistanlarının doğrudan bağlanabildiği yetkilendirilmiş bir **MCP (Model Context Protocol)** sunucusu içerir.
+Uygulama; birden fazla veteriner kliniğinin çalışma saatleri ve hizmet tanımlamalarını, veteriner hekimlerin uzmanlık alanları ile haftalık müsaitlik takvimlerini, hayvan sahiplerinin evcil hayvan profillerini, aşı takvimlerini, muayene notlarını ve hizmet süresi duyarlı randevu süreçlerini tek merkezden yönetir. Ayrıca kendi işlevlerini dış yapay zekâ asistanlarının güvenli biçimde çağırabileceği yetkilendirilmiş bir **MCP sunucusu (`/mcp`)** olarak sunar.
 
-### Temel Özellikler
-- **Çoklu Klinik ve Hizmet Yönetimi:** Klinik çalışma saatleri, hizmet süreleri (dakika) ve ücret tanımlamaları (CRUD).
-- **Veteriner Hekim ve Müsaitlik Yönetimi:** Hekim uzmanlık alanları, verebildiği hizmetlerin eşleştirilmesi ve gün bazlı çalışma saatleri.
-- **Evcil Hayvan ve Aşı Takibi:** Fotoğraf yükleme desteği, geçmiş ve yaklaşan aşı takvimi, tamamlanan randevular için hekim muayene notu.
-- **Süre Duyarlı Randevu ve Çakışma Motoru:** Hizmet süresi hesaba katılarak hekim müsaitliği ve mevcut randevularla çakışma kontrolü, onay/red/iptal akışı.
-- **Rol Bazlı Yetkilendirme ve IDOR Koruması:** `Admin`, `Veteriner` ve `Uye` rolleri; üyelerin yalnızca kendi hayvanlarına ve randevularına erişebilmesi.
-- **REST API & Yönetim Paneli:** LINQ gruplama ve filtreleme sorgularıyla DTO döndüren API uçları ve hizmet bazlı ciro raporlama ekranı.
-- **MCP Sunucusu (`/mcp`):** Kullanıcıya özel `McpApiAnahtari` ile korunan 4 yapay zekâ aracı.
+### Öne Çıkan Özellikler ve Mimari Yaklaşım
+- **Ortak Servis Katmanı Mimarisi:** MVC Controller'lar, REST API Controller'lar ve MCP araçları iş kurallarını tek yerde yürütmek için aynı servis katmanını (`IKlinikServisi`, `IVeterinerServisi`, `IEvcilHayvanServisi`, `IAsiServisi`, `IRandevuServisi`, `IRaporServisi`) kullanır.
+- **Çoklu Klinik, Şehir ve Gelişmiş Filtreleme:** Klinikler şehir, açık/kapalı durumu, hizmet ve sıralama kriterlerine göre; veteriner hekimler ise şehir, klinik, verebildiği hizmet, müsait gün ve uzmanlık etiketlerine göre filtrelenebilir.
+- **Süre Duyarlı Randevu ve Çakışma Motoru:** Randevu oluşturulurken seçilen hizmetin süresi (`SureDakika`) hesaba katılarak hekimin o günkü çalışma aralığı ve mevcut randevularıyla çakışma kontrolü yapılır. Randevular `Bekliyor` durumunda açılır; ilgili veteriner hekim veya Admin tarafından onaylanır, reddedilir ya da tamamlanarak muayene notu girilir.
+- **Evcil Hayvan ve Aşı Takibi:** Hazır tür seçimi (`Kedi`, `Köpek`, `Kuş`, `Tavşan`, `Hamster`, `Kaplumbağa` veya `Diğer` manuel giriş), türe göre vektörel ikonlar, fotoğraf yükleme desteği ve kalan gün hesaplamalı aşı takvimi sunulur.
+- **Rol Duyarlı Canlı Bildirim Merkezi (`ViewComponent`):** Üyeler için geciken/yaklaşan aşı hatırlatmalarını ve aktif randevu durumlarını; Veteriner ve Admin rolleri için onay bekleyen randevu taleplerini üst bildirim menüsünde canlı olarak listeler.
+- **Rol Bazlı Yetkilendirme ve IDOR Koruması:** `Admin`, `Veteriner` ve `Uye` olmak üzere üç rol bulunur. Bir üye URL üzerinden `id` değiştirerek başka bir üyenin evcil hayvanına, aşı kaydına veya randevusuna erişemez (`403 Forbidden` / Erişim Engellendi).
+- **İstemci ve Sunucu Tarafı Doğrulama:** Tüm formlarda `DataAnnotations`, `jquery-validation` ve servis katmanı iş kuralı kontrolleri birlikte çalışır.
 
----
+### Katmanlı Mimari Diyagramı
 
-## 2. Kullanılan Teknolojiler
+```mermaid
+flowchart TD
+    UI["MVC Arayüzleri (Bootstrap 5 + ViewComponent + jQuery Validation)"] --> MVC["MVC Controller Katmanı"]
+    Client["Tarayıcı Fetch / Harici İstemci"] --> API["REST API Controller Katmanı (DTO + LINQ)"]
+    AI["Yapay Zekâ Asistanı / MCP Inspector"] --> MCP["MCP Sunucusu (/mcp - API Anahtarı Korumalı)"]
 
-| Katman | Teknoloji |
+    MVC --> Servisler["Ortak İş Mantığı ve Servis Katmanı"]
+    API --> Servisler
+    MCP --> Servisler
+
+    Servisler --> Yetki["Rol Yetkilendirme & Sahiplik (IDOR) Kontrolü"]
+    Servisler --> DB["UygulamaDbContext (EF Core Code First + Identity)"]
+    DB --> SQL["SQL Server (LocalDB - VeterinerKlinikDb)"]
+```
+
+### Kullanılan Teknolojiler
+
+| Katman | Teknoloji / Kütüphane |
 | :--- | :--- |
-| Web Çatısı | ASP.NET Core MVC & Web API (.NET 10 LTS, C#) |
+| Çatı & Dil | ASP.NET Core MVC & Web API (.NET 10 LTS), C# |
 | Veritabanı & ORM | Microsoft SQL Server (LocalDB), Entity Framework Core 10 (Code First, Migration), LINQ |
-| Kimlik Doğrulama | ASP.NET Core Identity (Rol Bazlı Yetkilendirme + Özel MCP API Anahtarı Şeması) |
+| Kimlik & Yetki | ASP.NET Core Identity + Özel `McpAnahtar` Kimlik Doğrulama İşleyicisi |
 | Yapay Zekâ (MCP) | `ModelContextProtocol.AspNetCore` (Streamable HTTP `/mcp`) |
-| Ön Yüz | HTML5, CSS3, Bootstrap 5, JavaScript (`fetch`), jQuery & `jquery-validation` |
-
-MVC Controller'lar, REST API Controller'lar ve MCP araçları iş kurallarını tek merkezden yürütmek için aynı **Servis Katmanını** (`IKlinikServisi`, `IVeterinerServisi`, `IEvcilHayvanServisi`, `IAsiServisi`, `IRandevuServisi`, `IRaporServisi`) kullanır.
+| Ön Yüz | HTML5, CSS3, Bootstrap 5, JavaScript (`fetch`), jQuery, `jquery-validation`, Özel SVG İkonlar |
 
 ---
 
-## 3. Veritabanı Modeli (ER Diyagramı)
+## 2. Veritabanı Modeli ve ER Diyagramı
+
+Veritabanı **Entity Framework Core Code First** yaklaşımıyla tasarlanmış ve `UygulamaDbContext` üzerinde Fluent API kurallarıyla yapılandırılmıştır. SQL Server'da çoklu kaskad silme döngülerini (multiple cascade paths) önlemek ve geçmiş klinik kayıtlarının bütünlüğünü korumak amacıyla ilişkilerde kontrollü `DeleteBehavior.Restrict` kuralları uygulanmıştır.
 
 ```mermaid
 erDiagram
@@ -73,6 +88,7 @@ erDiagram
         time AcilisSaati
         time KapanisSaati
         bool AktifMi
+        datetime OlusturulmaTarihi
     }
 
     Hizmet {
@@ -117,6 +133,7 @@ erDiagram
         date DogumTarihi
         decimal Kilo
         string FotografYolu
+        datetime KayitTarihi
     }
 
     AsiKaydi {
@@ -142,95 +159,161 @@ erDiagram
         int Durum
         string MuayeneNotu
         string RedNedeni
+        datetime OlusturulmaTarihi
     }
 ```
 
----
-
-## 4. Kurulum ve Varsayılan Hesaplar
-
-1. Depoyu klonlayın ve çözümü Visual Studio 2022/2026 veya .NET 10 CLI ile açın.
-2. `appsettings.json` dosyasında SQL Server LocalDB (`VeterinerKlinikDb`) bağlantısı tanımlıdır (parola içermez, Windows Trusted Connection kullanır).
-3. Veritabanını oluşturmak için Package Manager Console üzerinden `Update-Database` (veya terminalden `dotnet ef database update`) komutunu çalıştırın.
-4. Uygulama ilk kez çalıştığında `VeriTohumlayici` örnek klinikleri, hizmetleri, hekimleri, evcil hayvan kaydını ve aşağıdaki başlangıç hesaplarını otomatik oluşturur:
-
-| Rol | E-Posta | Şifre |
-| :--- | :--- | :--- |
-| **Admin** | `b241200066@sakarya.edu.tr` | `sau` |
-| **Veteriner** | `veteriner@vetklinik.com` | `sau` |
-| **Üye** | `uye@vetklinik.com` | `sau` |
+### Temel Tabloların Açıklaması
+- **`Kullanici` (`AspNetUsers`):** ASP.NET Core Identity kullanıcı tablosunu genişletir; `AdSoyad`, `KayitTarihi` ve MCP yetkilendirmesi için benzersiz `McpApiAnahtari` alanlarını barındırır.
+- **`Klinik` ve `Hizmet`:** Sistemdeki veteriner kliniklerini, açılış-kapanış saatlerini ve her kliniğin sunduğu hizmetlerin süre (`SureDakika`) ile ücret (`Ucret`) bilgilerini tutar.
+- **`Veteriner`, `VeterinerHizmet` ve `VeterinerMusaitlik`:** Kliniklerde görev yapan hekimleri, hekim-hizmet çoka-çok (`N:M`) yetkinlik eşleştirmesini ve haftanın günlerine göre çalışma saat aralıklarını tutar.
+- **`EvcilHayvan` ve `AsiKaydi`:** Üyelere ait evcil hayvanların kimlik/kilo/fotoğraf bilgilerini, yapılan aşılarını ve bir sonraki doz (`SonrakiDozTarihi`) hatırlatma tarihlerini saklar.
+- **`Randevu`:** Başlangıç ve bitiş zamanı, anlık hizmet süresi/ücreti, onay durumu (`Bekliyor`, `Onaylandi`, `Reddedildi`, `Tamamlandi`, `IptalEdildi`), red nedeni ve tamamlanan muayeneler için hekimin girdiği `MuayeneNotu` bilgisini tutar.
 
 ---
 
-## 5. REST API Uçları ve Örnek İstek / Cevap
+## 3. Kurulum ve Varsayılan Test Hesapları
 
-Tüm API uçları doğrudan Entity yerine **DTO** nesneleri döndürür ve uygun HTTP durum kodlarını (`200`, `400`, `401`, `403`, `404`) kullanır.
+1. Depoyu bilgisayarınıza klonlayın ve çözümü Visual Studio veya .NET 10 CLI ile açın.
+2. `appsettings.json` dosyasında yerel SQL Server LocalDB (`VeterinerKlinikDb`) bağlantısı Windows kimlik doğrulamasıyla (`Trusted_Connection=True`, parola içermez) yapılandırılmıştır.
+3. Package Manager Console'da `Update-Database` (veya terminalde `dotnet ef database update`) komutunu çalıştırın.
+4. Uygulamayı başlattığınızda `VeriTohumlayici` örnek klinikleri (Sakarya ve Kocaeli), hizmetleri, veteriner hekimleri, örnek evcil hayvanları (*Pamuk - Van Kedisi*, *Duman - British Shorthair*) ve aşağıdaki hazır kullanıcı hesaplarını otomatik olarak oluşturur:
 
-| Metot | Uç (Endpoint) | Yetki | Açıklama |
+| Rol | E-Posta | Şifre | Yetki Özeti |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/veterinerler?klinikId=&uzmanlik=` | Herkese Açık | Aktif veteriner hekimleri LINQ filtresiyle listeler (`VeterinerDto`). |
-| `GET` | `/api/veterinerler/{id}` | Herkese Açık | Seçilen veteriner hekimin detay bilgisini döner. |
-| `GET` | `/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-20` | Herkese Açık | Seçilen hizmet ve tarihte boş saat aralıklarını döner (`UygunSaatDto`). |
-| `GET` | `/api/evcil-hayvanlar/{id}/asilar` | Giriş Yapmış (IDOR Korumalı) | Evcil hayvanın geçmiş ve yaklaşan aşı özetini döner (`EvcilHayvanAsiOzetDto`). |
-| `GET` | `/api/raporlar/hizmet-ciro?baslangic=&bitis=&klinikId=` | Sadece `Admin` | Hizmet türüne göre randevu sayısı ve ciro raporunu döner (`HizmetCiroRaporDto`). |
-| `GET` | `/api/raporlar/ozet` | Sadece `Admin` | Yönetim paneli özet sayaçlarını döner (`YonetimOzetDto`). |
+| **Admin** | `b241200066@sakarya.edu.tr` | `sau` | Klinik, hizmet, hekim CRUD, tüm randevular ve hizmet ciro raporu |
+| **Veteriner** | `veteriner@vetklinik.com` | `sau` | Kendi müsaitlik saatleri, randevu onay/red, muayene notu ve aşı kaydı |
+| **Üye** | `uye@vetklinik.com` | `sau` | Evcil hayvan CRUD, randevu alma, aşı takibi ve kişisel MCP anahtarı |
 
-### Örnek İstek
+---
+
+## 4. REST API Uçları ve Örnek İstek / Cevap
+
+REST API katmanı doğrudan veritabanı varlıkları (Entity) yerine **DTO (`VeterinerDto`, `UygunSaatDto`, `EvcilHayvanAsiOzetDto`, `HizmetCiroRaporDto`, `YonetimOzetDto`)** döndürür ve LINQ sorgularıyla filtreleme/gruplama yapar.
+
+| HTTP Metodu | Uç (Endpoint) | Yetki | Açıklama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/veterinerler?sehir=&klinikId=&hizmetId=&gun=&uzmanlik=` | Herkese Açık | Aktif hekimleri şehir, klinik, hizmet, gün ve uzmanlık LINQ filtreleriyle listeler. |
+| `GET` | `/api/veterinerler/{id}` | Herkese Açık | Tek bir veteriner hekimin detay DTO bilgisini döner (`404` kontrolü dahil). |
+| `GET` | `/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-22` | Herkese Açık | Seçilen hizmet süresi dikkate alınarak o günkü çakışmasız boş saatleri döner. |
+| `GET` | `/api/evcil-hayvanlar/{id}/asilar` | `[Authorize]` (IDOR Korumalı) | Evcil hayvanın geçmiş ve yaklaşan aşılarını döner (`401` / `403` / `404`). |
+| `GET` | `/api/raporlar/hizmet-ciro?baslangic=&bitis=&klinikId=` | `[Authorize(Roles = "Admin")]` | LINQ `GroupBy`, `Count` ve `Sum` ile hizmet bazlı randevu ve ciro raporu döner. |
+| `GET` | `/api/raporlar/ozet` | `[Authorize(Roles = "Admin")]` | Yönetim paneli genel sistem istatistiklerini döner. |
+
+### Örnek 1: Şehir ve Uzmanlık Filtreli Veteriner Listesi
+**İstek:**
 ```http
-GET /api/veterinerler?klinikId=1 HTTP/1.1
+GET /api/veterinerler?sehir=Sakarya&uzmanlik=Dahiliye HTTP/1.1
 Host: localhost:5000
 Accept: application/json
 ```
 
-### Örnek Cevap (`200 OK`)
+**Cevap (`200 OK`):**
 ```json
 [
   {
     "id": 1,
     "klinikId": 1,
-    "klinikAd": "Sakarya Merkez Veteriner Klinigi",
-    "adSoyad": "Dr. Ahmet Yilmaz",
-    "uzmanlikAlanlari": "Kucuk Hayvan, Cerrahi",
+    "klinikAd": "Pati Dostu Veteriner Kliniği",
+    "adSoyad": "Vet. Hek. Elif Kaya",
+    "uzmanlikAlanlari": "Küçük Hayvan, Dahiliye, Dermatoloji",
     "verebildigiHizmetler": [
+      "Aşı Uygulaması",
+      "Diş Temizliği",
       "Genel Muayene",
-      "Karma Asi Uygulamasi",
-      "Kisirlastirma Operasyonu"
+      "Tıraş ve Bakım"
     ]
+  }
+]
+```
+
+### Örnek 2: Hizmet Türüne Göre Randevu Sayısı ve Ciro Raporu
+**İstek:**
+```http
+GET /api/raporlar/hizmet-ciro?klinikId=1 HTTP/1.1
+Host: localhost:5000
+Accept: application/json
+```
+
+**Cevap (`200 OK`):**
+```json
+[
+  {
+    "hizmetId": 1,
+    "hizmetAd": "Genel Muayene",
+    "klinikAd": "Pati Dostu Veteriner Kliniği",
+    "birimUcret": 600.00,
+    "toplamRandevuSayisi": 4,
+    "tamamlananRandevuSayisi": 2,
+    "onayliVeTamamlananCiro": 1800.00
   }
 ]
 ```
 
 ---
 
-## 6. Yapay Zekâ Entegrasyonu — MCP Sunucusu (`/mcp`)
+## 5. Yapay Zekâ Entegrasyonu — MCP Sunucusu (`/mcp`)
 
-Uygulama `ModelContextProtocol.AspNetCore` paketiyle `/mcp` adresinde Streamable HTTP tabanlı bir MCP sunucusu barındırır. Her kullanıcı giriş yaptıktan sonra **Profilim** sayfasından kişisel `McpApiAnahtari` değerini kopyalayarak MCP Inspector, VS Code veya Claude Desktop üzerinden bağlanabilir.
-
-### Kimlik Doğrulama Başlığı
-- `Authorization: Bearer <McpApiAnahtari>` *(veya `X-Mcp-Api-Key: <McpApiAnahtari>`)*
+Uygulama, resmî **`ModelContextProtocol.AspNetCore`** paketi aracılığıyla `/mcp` adresinde Streamable HTTP protokolüyle çalışan bir MCP sunucusu barındırır. MCP katmanı `McpAnahtarKimlikDogrulamaHandler` ile korunur; her kullanıcı **Profilim** sayfasındaki kendisine özel `McpApiAnahtari` değerini `Authorization: Bearer <anahtar>` (veya `X-Mcp-Api-Key`) başlığıyla göndererek yalnızca kendi yetkisi dahilindeki verilere erişebilir.
 
 ### Sunulan MCP Araçları
-1. **`uygun_saatler(hizmetId, tarih)`** *(Okuma)*: Seçilen klinik hizmeti ve gün (`yyyy-MM-dd`) için uygun veteriner hekimleri ve hizmet süresi dahil çakışmasız boş saatleri listeler.
-2. **`asi_takvimi(hayvanAdi)`** *(Okuma - Kullanıcı Korumalı)*: Oturum açmış kullanıcının belirtilen isimdeki evcil hayvanının geçmiş ve yaklaşan aşı takvimini döner.
-3. **`randevu_olustur(evcilHayvanId, hizmetId, veterinerId, tarihSaat)`** *(Yazma - Kullanıcı Korumalı)*: Sahiplik, hekim müsaitliği ve çakışma kontrolü yaparak `Bekliyor` durumunda yeni randevu oluşturur; çakışma varsa nedenini açıklar.
-4. **`bilgilerim_ve_hizmetler()`** *(Okuma - Kullanıcı Korumalı)*: Kullanıcının kayıtlı evcil hayvanlarını, son randevularını ve aktif klinik hizmetlerini ID numaralarıyla listeler.
 
-### MCP Inspector ile Test
+| Araç Adı | Tür | Parametreler | İşlevi |
+| :--- | :--- | :--- | :--- |
+| `uygun_saatler` | Okuma | `hizmetId`, `tarih` (`yyyy-MM-dd`) | Seçilen hizmetin süresini dikkate alarak o gün müsait olan hekimleri ve boş saat dilimlerini listeler. |
+| `asi_takvimi` | Okuma | `hayvanAdi` (ör. `"Pamuk"`) | Oturum açmış kullanıcının evcil hayvanına ait geçmiş ve yaklaşan aşı kayıtlarını döner. |
+| `randevu_olustur` | **Veri Yazma** | `evcilHayvanId`, `hizmetId`, `veterinerId`, `tarihSaat` | Sahiplik, müsaitlik ve süre dahil çakışma kontrolü yaparak `Bekliyor` durumunda yeni randevu oluşturur. |
+| `bilgilerim_ve_hizmetler` | Okuma | *(Parametresiz)* | Kullanıcının kayıtlı evcil hayvanlarını, son randevularını ve aktif klinik hizmetlerini ID'leriyle listeler. |
+
+### MCP Inspector ile Bağlantı ve Örnek Araç Çağrısı
+
 ```powershell
 npx @modelcontextprotocol/inspector
 ```
 - **Transport Type:** `Streamable HTTP`
 - **URL:** `http://localhost:<PORT>/mcp`
-- **Header:** `Authorization: Bearer <Profil_Sayfasindaki_Anahtar>`
+- **Header:** `Authorization: Bearer <Profil_Sayfasindaki_McpApiAnahtari>`
+
+**Örnek `asi_takvimi(hayvanAdi: "Pamuk")` Çıktısı:**
+```json
+{
+  "basarili": true,
+  "evcilHayvan": {
+    "id": 1,
+    "ad": "Pamuk",
+    "tur": "Kedi",
+    "irk": "Van Kedisi"
+  },
+  "yaklasanAsilar": [
+    {
+      "asiAdi": "Karma Aşı (FVRCP)",
+      "sonYapildigiTarih": "2026-01-18",
+      "sonrakiDozTarihi": "2027-01-01",
+      "gecikmisMi": false,
+      "notlar": "Yan etki gözlenmedi."
+    }
+  ]
+}
+```
 
 ---
 
-## 7. Ekran Görüntüleri
+## 6. Uygulama ve MCP Ekran Görüntüleri
 
-> *(Uygulama arayüzü ve MCP Inspector çağrı ekran görüntüleri eklenecektir.)*
+### Ana Sayfa, PatiKlinik Vitrini ve Hızlı Hekim Arama
+![Ana Sayfa ve Hızlı Arama](docs/gorseller/01-anasayfa.png)
 
-- Ana Sayfa ve Klinik / Hizmet Vitrini
-- Randevu Oluşturma ve Çakışmasız Saat Seçimi
-- Evcil Hayvan Detayı ve Aşı Takvimi
-- Yönetim Paneli ve Hizmet Bazlı Ciro Raporu
-- MCP Inspector Araç Çağrısı (`uygun_saatler`, `asi_takvimi`, `randevu_olustur`)
+### Şehir, Hizmet ve Müsait Gün Filtreli Klinikler & Veteriner Hekimler
+![Klinikler ve Hekim Filtreleme](docs/gorseller/02-klinikler-ve-hekimler.png)
+
+### Evcil Hayvanlarım, Aşı Takvimi ve Canlı Bildirim Merkezi
+![Evcil Hayvanlar ve Aşı Bildirimleri](docs/gorseller/03-hayvanlar-ve-asilar.png)
+
+### Çakışma Kontrollü Randevu Oluşturma ve Hekim Onay / Muayene Notu Akışı
+![Randevu Oluşturma ve Onay](docs/gorseller/04-randevu-sistemi.png)
+
+### Admin Yönetim Paneli ve Hizmet Bazlı Ciro Raporu (REST API)
+![Yönetim Paneli ve Ciro Raporu](docs/gorseller/05-yonetim-ciro-raporu.png)
+
+### MCP Inspector Üzerinden Yetkilendirilmiş Araç Çağrısı
+![MCP Inspector Araç Çağrısı](docs/gorseller/06-mcp-inspector.png)

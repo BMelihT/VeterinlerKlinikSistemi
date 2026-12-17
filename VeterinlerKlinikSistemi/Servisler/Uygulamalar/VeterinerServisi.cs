@@ -18,7 +18,10 @@ namespace VeterinlerKlinikSistemi.Servisler.Uygulamalar
         public async Task<List<Veteriner>> TumVeterinerleriGetirAsync(
             int? klinikId = null,
             string? uzmanlik = null,
-            bool sadeceAktif = false)
+            bool sadeceAktif = false,
+            string? sehir = null,
+            int? hizmetId = null,
+            DayOfWeek? musaitGun = null)
         {
             var sorgu = _db.Veterinerler
                 .Include(v => v.Klinik)
@@ -31,6 +34,22 @@ namespace VeterinlerKlinikSistemi.Servisler.Uygulamalar
             if (klinikId.HasValue)
             {
                 sorgu = sorgu.Where(v => v.KlinikId == klinikId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(sehir))
+            {
+                var arananSehir = sehir.Trim();
+                sorgu = sorgu.Where(v => v.Klinik.Adres.Contains(arananSehir));
+            }
+
+            if (hizmetId.HasValue)
+            {
+                sorgu = sorgu.Where(v => v.VeterinerHizmetleri.Any(vh => vh.HizmetId == hizmetId.Value));
+            }
+
+            if (musaitGun.HasValue)
+            {
+                sorgu = sorgu.Where(v => v.Musaitlikler.Any(m => m.Gun == musaitGun.Value));
             }
 
             if (!string.IsNullOrWhiteSpace(uzmanlik))

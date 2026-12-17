@@ -87,8 +87,9 @@ else
                                    class="fw-semibold text-decoration-none">
                                     @r.EvcilHayvan.Ad
                                 </a>
-                                <div class="text-muted small">
-                                    @r.EvcilHayvan.Tur
+                                <div class="text-muted small d-flex align-items-center gap-1 mt-1">
+                                    @HayvanIkonYardimcisi.BasIkonu(r.EvcilHayvan.Tur, 14)
+                                    <span>@r.EvcilHayvan.Tur</span>
                                     @if (!uyeMi)
                                     {
                                         <span>&bull; @r.EvcilHayvan.Sahip.AdSoyad</span>

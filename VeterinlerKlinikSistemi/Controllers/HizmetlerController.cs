@@ -18,16 +18,54 @@ namespace VeterinlerKlinikSistemi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(int? klinikId)
+        public async Task<IActionResult> Index(
+            int? klinikId,
+            string? sehir,
+            string? arama,
+            string? siralama)
         {
             var adminMi = User.IsInRole(Roller.Admin);
             var hizmetler = await _klinikServisi.HizmetleriGetirAsync(klinikId, sadeceAktif: !adminMi);
             var klinikler = await _klinikServisi.TumKlinikleriGetirAsync(sadeceAktif: !adminMi);
 
-            ViewBag.SeciliKlinikId = klinikId;
-            ViewBag.Klinikler = klinikler;
+            var sehirler = klinikler
+                .Select(k => KonumYardimcisi.SehirCikar(k.Adres))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(s => s)
+                .ToList();
 
-            return View(hizmetler);
+            IEnumerable<Hizmet> sorgu = hizmetler;
+
+            if (!string.IsNullOrWhiteSpace(sehir))
+            {
+                sorgu = sorgu.Where(h => KonumYardimcisi.SehirEslesiyorMu(h.Klinik.Adres, sehir));
+            }
+
+            if (!string.IsNullOrWhiteSpace(arama))
+            {
+                var terim = arama.Trim();
+                sorgu = sorgu.Where(h =>
+                    h.Ad.Contains(terim, StringComparison.OrdinalIgnoreCase) ||
+                    (h.Aciklama != null && h.Aciklama.Contains(terim, StringComparison.OrdinalIgnoreCase)) ||
+                    h.Klinik.Ad.Contains(terim, StringComparison.OrdinalIgnoreCase));
+            }
+
+            sorgu = siralama switch
+            {
+                "ucret_artan" => sorgu.OrderBy(h => h.Ucret).ThenBy(h => h.Ad),
+                "ucret_azalan" => sorgu.OrderByDescending(h => h.Ucret).ThenBy(h => h.Ad),
+                "sure_kisa" => sorgu.OrderBy(h => h.SureDakika).ThenBy(h => h.Ad),
+                _ => sorgu.OrderBy(h => h.Klinik.Ad).ThenBy(h => h.Ad)
+            };
+
+            ViewBag.SeciliKlinikId = klinikId;
+            ViewBag.SeciliSehir = sehir;
+            ViewBag.Arama = arama;
+            ViewBag.Siralama = siralama;
+            ViewBag.Klinikler = klinikler;
+            ViewBag.Sehirler = sehirler;
+
+            return View(sorgu.ToList());
         }
 
         [HttpGet]
