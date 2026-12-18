@@ -120,7 +120,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// Geliştirme ortamında yerel MCP istemcilerinin (MCP Inspector) sertifika ve yönlendirme hatası yaşamaması için /mcp yolunda HTTPS yönlendirmesi atlanır
+app.UseWhen(
+    context => !app.Environment.IsDevelopment() || !context.Request.Path.StartsWithSegments("/mcp"),
+    branch => branch.UseHttpsRedirection());
 app.UseRouting();
 app.UseCors();
 
