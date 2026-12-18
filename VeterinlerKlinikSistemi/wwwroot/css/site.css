@@ -1065,12 +1065,10 @@ main {
 /* Tiklama Patisi Mikro-Animasyonu */
 .tiklama-patisi {
   position: fixed;
-  width: 16px;
-  height: 16px;
   color: var(--vet-birincil);
   pointer-events: none;
   z-index: 9999;
-  animation: patiUcus 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: patiUcus 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .sayfa-icerik-animasyonu {
@@ -1096,12 +1094,15 @@ main {
 
 @keyframes patiUcus {
   0% {
-    opacity: 0.92;
+    opacity: 0.78;
     transform: translate(-50%, -50%) scale(0.55) rotate(var(--pati-aci, -12deg));
+  }
+  40% {
+    opacity: 0.65;
   }
   100% {
     opacity: 0;
-    transform: translate(calc(-50% + var(--pati-x, 8px)), calc(-50% - 28px)) scale(1.15) rotate(var(--pati-aci, 14deg));
+    transform: translate(calc(-50% + var(--pati-x, 8px)), calc(-50% - 38px)) scale(1.12) rotate(var(--pati-aci, 14deg));
   }
 }
 

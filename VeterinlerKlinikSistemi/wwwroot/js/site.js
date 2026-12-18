@@ -201,20 +201,20 @@
         window.addEventListener("scroll", kaydirmaDurumuGuncelle, { passive: true });
         kaydirmaDurumuGuncelle();
 
-        yukariBtn.addEventListener("click", function (olay) {
-            miniPatiOlustur(olay.clientX, olay.clientY, true);
+        yukariBtn.addEventListener("click", function () {
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
     }
 
-    // 3) Tiklama noktasinda zarif mini pati efekti
+    // 3) Her fare tiklamasinda havaya hafifce suzulen pati efekti
     function miniPatiOlustur(x, y, acikRenkMi) {
         if (hareketAzaltildi) return;
 
         var pati = document.createElement("span");
         pati.className = "tiklama-patisi";
-        var sapmaX = Math.round((Math.random() - 0.5) * 22);
-        var aci = Math.round((Math.random() - 0.5) * 32);
+        var sapmaX = Math.round((Math.random() - 0.5) * 28);
+        var aci = Math.round((Math.random() - 0.5) * 36);
+        var boyut = 14 + Math.round(Math.random() * 4);
 
         pati.style.left = x + "px";
         pati.style.top = y + "px";
@@ -225,7 +225,7 @@
         }
 
         pati.innerHTML =
-            '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" width="' + boyut + '" height="' + boyut + '" fill="currentColor" aria-hidden="true">' +
             '<circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><circle cx="19" cy="12" r="1.6"/>' +
             '<path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/>' +
             "</svg>";
@@ -233,20 +233,20 @@
         document.body.appendChild(pati);
         setTimeout(function () {
             if (pati.parentNode) pati.parentNode.removeChild(pati);
-        }, 620);
+        }, 720);
     }
 
-    // 4) Sayfa gecislerinde en ustteki pati yukleme cubugu
+    // 4) Sayfa gecislerinde en ustteki pati yukleme cubugu + her tiklamada pati ucus efekti
     function sayfaGecisleriniBaslat() {
         var cubuk = document.getElementById("patiGecisCubugu");
 
-        document.addEventListener("click", function (olay) {
-            var tetik = olay.target.closest(".menu-baglantisi, .marka-baglantisi, .btn-vet, .btn-kehribar-ust, .btn-kehribar, .filtre-cipi, .kategori-kapsulu");
-            if (tetik) {
-                var ustMenuMu = Boolean(olay.target.closest(".ust-bar-sarici"));
-                miniPatiOlustur(olay.clientX, olay.clientY, ustMenuMu);
-            }
+        document.addEventListener("pointerdown", function (olay) {
+            if (olay.button !== 0) return;
+            var koyuZeminMi = Boolean(olay.target.closest(".ust-bar-sarici, .doga-sahne-bolumu, .randevu-ozet-bileti, .habitat-karti, .yukari-pati-butonu"));
+            miniPatiOlustur(olay.clientX, olay.clientY, koyuZeminMi);
+        });
 
+        document.addEventListener("click", function (olay) {
             var link = olay.target.closest("a[href]");
             if (!cubuk || !link) return;
 
