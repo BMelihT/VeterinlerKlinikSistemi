@@ -2,7 +2,6 @@
 
 - **Proje Başlığı:** Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 - **Öğrenci Numarası - Adı Soyadı:** B241200066 - Burhan Melih Taşcıoğlu
-- **Ders Grubu:** 1A
 - **GitHub Bağlantısı:** https://github.com/BMelihT/VeterinlerKlinikSistemi
 
 ---
@@ -299,29 +298,32 @@ npx @modelcontextprotocol/inspector
 
 ## 6. Uygulama ve MCP Ekran Görüntüleri
 
-### Ana Sayfa, PatiVet Vitrini ve Hızlı Uzman Arama
+### Ana Sayfa, PatiVet Doğa Vitrini ve Hızlı Uzman Arama
 ![Ana Sayfa ve Hızlı Arama](docs/gorseller/01-anasayfa.png)
 
 ### Şehir ve Açık/Kapalı Durum Filtreli Veteriner Klinikleri
 ![Veteriner Klinikleri](docs/gorseller/02-klinikler.png)
 
+### Şehir, Süre ve Ücret Detaylı Poliklinik Hizmetleri
+![Poliklinik Hizmetleri](docs/gorseller/03-hizmetler.png)
+
 ### Şehir, Klinik, Hizmet Yetkinliği ve Müsait Gün Filtreli Veteriner Hekimler
-![Veteriner Hekimlerimiz](docs/gorseller/03-veterinerler.png)
+![Veteriner Hekimlerimiz](docs/gorseller/04-veterinerler.png)
 
-### Evcil Hayvanlarım bölümü
-![Evcil Hayvanlarım](docs/gorseller/04-evcil-hayvanlar.png)
+### Aşı Takvimi, Kalan Gün Sayacı ve Tür Bazlı Filtreleme
+![Aşı Takvimi](docs/gorseller/05-asi-takvimi.png)
 
-### Aşı Takvimi ve Canlı Bildirim Merkezi 
-![Aşı Takvimi ve Bildirim Merkezi](docs/gorseller/05-asilar-ve-bildirimler.png)
+### Sabah / Öğle / Akşam Saat Dilimleri ve Canlı Randevu Bileti
+![Yeni Randevu Planla](docs/gorseller/06-randevu-planla.png)
 
-### Süre Duyarlı ve Çakışma Kontrollü Randevu Oluşturma
-![Yeni Randevu Oluştur](docs/gorseller/06-randevu-olustur.png)
+### Takvim Yaprağı Görünümlü Randevu Akışı
+![Randevu Takvimim](docs/gorseller/07-randevu-takvimim.png)
 
-### Veteriner Hekim Randevu Onay / Red ve Muayene Notu Ekranı
-![Randevu Onay ve Red](docs/gorseller/07-randevu-onay.png)
+### Veteriner Hekim Müsaitlik Yönetimi ve Canlı Bildirim Merkezi
+![Hekim Müsaitlik ve Bildirim Merkezi](docs/gorseller/08-hekim-musaitlik-ve-bildirim.png)
 
-### Admin Yönetim Paneli ve Hizmet Bazlı Ciro Raporu (REST API)
-![Yönetim Paneli ve Ciro Raporu](docs/gorseller/08-yonetim-ciro-raporu.png)
+### Onaylı Randevu Detayı ve Hekim Muayene Notu Ekranı
+![Hekim Muayene Notu](docs/gorseller/09-hekim-muayene-notu.png)
 
 ### MCP Inspector Üzerinden Yetkilendirilmiş Araç Çağrısı (`asi_takvimi`)
-![MCP Inspector Araç Çağrısı](docs/gorseller/09-mcp-inspector.png)
+![MCP Inspector Araç Çağrısı](docs/gorseller/10-mcp-inspector.png)
