@@ -325,5 +325,8 @@ npx @modelcontextprotocol/inspector
 ### Onaylı Randevu Detayı ve Hekim Muayene Notu Ekranı
 ![Hekim Muayene Notu](docs/gorseller/09-hekim-muayene-notu.png)
 
+### Admin Yönetim Paneli ve Hizmet Bazlı Ciro Raporu (REST API)
+![Admin Yönetim Paneli ve Ciro Raporu](docs/gorseller/10-yonetim-ciro-raporu.png)
+
 ### MCP Inspector Üzerinden Yetkilendirilmiş Araç Çağrısı (`asi_takvimi`)
-![MCP Inspector Araç Çağrısı](docs/gorseller/10-mcp-inspector.png)
+![MCP Inspector Araç Çağrısı](docs/gorseller/11-mcp-inspector.png)
