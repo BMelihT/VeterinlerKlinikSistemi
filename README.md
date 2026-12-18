@@ -308,10 +308,10 @@ npx @modelcontextprotocol/inspector
 ### Şehir, Klinik, Hizmet Yetkinliği ve Müsait Gün Filtreli Veteriner Hekimler
 ![Veteriner Hekimlerimiz](docs/gorseller/03-veterinerler.png)
 
-### Evcil Hayvanlarım ve Vektörel Tür Profilleri
+### Evcil Hayvanlarım bölümü
 ![Evcil Hayvanlarım](docs/gorseller/04-evcil-hayvanlar.png)
 
-### Aşı Takvimi ve Canlı Bildirim Merkezi (ViewComponent)
+### Aşı Takvimi ve Canlı Bildirim Merkezi 
 ![Aşı Takvimi ve Bildirim Merkezi](docs/gorseller/05-asilar-ve-bildirimler.png)
 
 ### Süre Duyarlı ve Çakışma Kontrollü Randevu Oluşturma
