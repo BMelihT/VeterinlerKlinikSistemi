@@ -1,7 +1,7 @@
-﻿// PatiKlinik Arayuz Etkilesimleri:
-// 1) Ust menunun ve uye alaninin altinda adim adim yuruyen pati izi seridi (2. menude 2'ye kadar, 3. menude 3'e kadar, uye tarafinda uye kapsulune kadar)
-// 2) Sayfa gecislerinde en ustteki pati yukleme cubugu
-// 3) Buton ve menu tiklamalarinda mini pati mikro-efekti
+﻿// TabiatVet Etkilesim Katmani:
+// 1) Ust menunun altinda adim adim yuruyen altin-kehribar pati izi seridi
+// 2) Asagi kaydirirken (scroll-reveal) yumusak acilan kartlar + okuma halkali yukari cik pati butonu
+// 3) Sayfa gecis cubugu ve tiklama patisi mikro-animasyonlari
 (function () {
     "use strict";
 
@@ -110,7 +110,6 @@
             for (var x = baslangicX; x <= bitisX; x += adimAraligiPx) {
                 var span = document.createElement("span");
                 span.className = "yuruyen-pati-adimi";
-                // Sol-sag pati adimi gibi hafif yukari/asagi ve aci farki
                 var ustOffset = (sayac % 2 === 0) ? 2 : 6;
                 var aci = (sayac % 2 === 0) ? 80 : 100;
                 span.style.left = x + "px";
@@ -154,7 +153,61 @@
         });
     }
 
-    // 2) Tiklama noktasinda zarif mini pati efekti
+    // 2) Asagi kaydirirken (scroll-reveal) kartlarin kademeli belirmesi + okuma halkali yukari cik patisi
+    function kaydirmaAnimasyonlariniBaslat() {
+        var hedefler = document.querySelectorAll(
+            ".habitat-karti, .vitrin-karti, .ozellik-karti, .randevu-takvim-karti, .filtre-karti, .randevu-adim-karti"
+        );
+
+        if (!hareketAzaltildi && "IntersectionObserver" in window) {
+            var gozlemci = new IntersectionObserver(function (girisler) {
+                girisler.forEach(function (giris) {
+                    if (giris.isIntersecting) {
+                        giris.target.classList.add("gorundu");
+                        gozlemci.unobserve(giris.target);
+                    }
+                });
+            }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+
+            hedefler.forEach(function (el, indeks) {
+                el.classList.add("kaydir-goster");
+                el.style.transitionDelay = ((indeks % 4) * 55) + "ms";
+                gozlemci.observe(el);
+            });
+        }
+
+        var yukariBtn = document.getElementById("yukariPatiButonu");
+        var halka = document.getElementById("kaydirmaHalkasi");
+        var cevre = 125.6;
+
+        if (!yukariBtn) return;
+
+        function kaydirmaDurumuGuncelle() {
+            var kaydirmaY = window.scrollY || window.pageYOffset;
+            var toplamBoy = document.documentElement.scrollHeight - window.innerHeight;
+
+            if (kaydirmaY > 240) {
+                yukariBtn.classList.add("gorunur");
+            } else {
+                yukariBtn.classList.remove("gorunur");
+            }
+
+            if (halka && toplamBoy > 0) {
+                var oran = Math.min(1, Math.max(0, kaydirmaY / toplamBoy));
+                halka.style.strokeDashoffset = (cevre - (oran * cevre)).toFixed(1);
+            }
+        }
+
+        window.addEventListener("scroll", kaydirmaDurumuGuncelle, { passive: true });
+        kaydirmaDurumuGuncelle();
+
+        yukariBtn.addEventListener("click", function (olay) {
+            miniPatiOlustur(olay.clientX, olay.clientY, true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+
+    // 3) Tiklama noktasinda zarif mini pati efekti
     function miniPatiOlustur(x, y, acikRenkMi) {
         if (hareketAzaltildi) return;
 
@@ -168,7 +221,7 @@
         pati.style.setProperty("--pati-x", sapmaX + "px");
         pati.style.setProperty("--pati-aci", aci + "deg");
         if (acikRenkMi) {
-            pati.style.color = "#99f6e4";
+            pati.style.color = "#f6a23a";
         }
 
         pati.innerHTML =
@@ -183,12 +236,12 @@
         }, 620);
     }
 
-    // 3) Sayfa gecislerinde en ustteki pati yukleme cubugu
+    // 4) Sayfa gecislerinde en ustteki pati yukleme cubugu
     function sayfaGecisleriniBaslat() {
         var cubuk = document.getElementById("patiGecisCubugu");
 
         document.addEventListener("click", function (olay) {
-            var tetik = olay.target.closest(".menu-baglantisi, .marka-baglantisi, .btn-vet, .filtre-cipi");
+            var tetik = olay.target.closest(".menu-baglantisi, .marka-baglantisi, .btn-vet, .btn-kehribar-ust, .btn-kehribar, .filtre-cipi, .kategori-kapsulu");
             if (tetik) {
                 var ustMenuMu = Boolean(olay.target.closest(".ust-bar-sarici"));
                 miniPatiOlustur(olay.clientX, olay.clientY, ustMenuMu);
@@ -224,6 +277,7 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         patiYuruyusSeridiniBaslat();
+        kaydirmaAnimasyonlariniBaslat();
         sayfaGecisleriniBaslat();
     });
 })();

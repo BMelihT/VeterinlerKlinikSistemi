@@ -1,33 +1,67 @@
 @model RandevuFormModeli
 @{
-    ViewData["Title"] = "Yeni Randevu Al";
+    ViewData["Title"] = "Randevu Planla";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-4">
-            <div class="card-body p-4 p-md-5">
-                <h1 class="h4 fw-bold mb-1">Yeni Randevu Oluştur</h1>
-                <p class="text-muted small mb-4">
-                    Evcil hayvanınızı, hizmeti ve uygun veteriner hekimi seçin. Hizmet süresi çakışma hesabına otomatik dahil edilir.
-                </p>
+<div class="sayfa-baslik-paneli mb-4">
+    <span class="ust-etiket">Adım Adım Planlama</span>
+    <h1 class="h3 fw-bold mb-1">Yeni Muayene &amp; İşlem Randevusu Planla</h1>
+    <p class="text-muted small mb-0">
+        Seçtiğiniz hizmetin süresi çakışma motoru tarafından otomatik hesaplanır ve uygun zaman kuşakları listelenir.
+    </p>
+</div>
 
-                <form asp-action="Olustur" method="post" novalidate>
-                    @Html.AntiForgeryToken()
-                    <partial name="_RandevuFormIcerigi" model="Model" />
+<form asp-action="Olustur" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <partial name="_RandevuFormIcerigi" model="Model" />
+        </div>
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-vet px-4 fw-semibold">Randevu Talebi Oluştur</button>
-                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        <div class="col-lg-4">
+            <div class="randevu-ozet-bileti">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge rozet-kehribar px-3 py-1">RANDEVU BİLETİ</span>
+                    <span class="small opacity-75">Ön Onaylı Talep</span>
+                </div>
+                <h5 class="fw-bold mb-1" id="ozetHizmetAdi">Hizmet Seçilmedi</h5>
+                <div class="small opacity-75" id="ozetHekimAdi">Hekim ve saat kuşağı seçiniz</div>
+
+                <div class="bilet-kesikli-cizgi"></div>
+
+                <div class="vstack gap-2 small">
+                    <div class="d-flex justify-content-between">
+                        <span class="opacity-75">Evcil Dost:</span>
+                        <strong id="ozetHayvanAdi">-</strong>
                     </div>
-                </form>
+                    <div class="d-flex justify-content-between">
+                        <span class="opacity-75">Tarih &amp; Saat:</span>
+                        <strong id="ozetTarihSaat">-</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="opacity-75">İşlem Süresi:</span>
+                        <strong id="ozetSure">-</strong>
+                    </div>
+                    <div class="d-flex justify-content-between fs-6 pt-2 border-top border-light border-opacity-25">
+                        <span>Tahmini Ücret:</span>
+                        <strong style="color: #fde68a;" id="ozetUcret">0,00 ₺</strong>
+                    </div>
+                </div>
+
+                <div class="bilet-kesikli-cizgi"></div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-kehribar py-2">
+                        RANDEVU TALEBİNİ ONAYA GÖNDER
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-light rounded-pill btn-sm">Takvime Dön</a>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <partial name="_RandevuFormScript" model="0" />
 }
-

@@ -1,34 +1,68 @@
 @model RandevuFormModeli
 @{
-    ViewData["Title"] = "Randevu Düzenle";
+    ViewData["Title"] = "Randevu Güncelle";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-4">
-            <div class="card-body p-4 p-md-5">
-                <h1 class="h4 fw-bold mb-1">Randevu Bilgilerini Düzenle (#@Model.Id)</h1>
-                <p class="text-muted small mb-4">
-                    Hizmet, hekim veya tarih/saat değişikliğinde müsaitlik ve çakışma kontrolü yeniden yapılır.
-                </p>
+<div class="sayfa-baslik-paneli mb-4">
+    <span class="ust-etiket">Randevu Kaydı #@Model.Id</span>
+    <h1 class="h3 fw-bold mb-1">Randevu Zamanını veya Hizmeti Güncelle</h1>
+    <p class="text-muted small mb-0">
+        Değişiklik kaydedildiğinde seçilen hekimin müsaitlik ve çakışma kontrolü yeniden doğrulanır.
+    </p>
+</div>
 
-                <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" novalidate>
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" asp-for="Id" />
-                    <partial name="_RandevuFormIcerigi" model="Model" />
+<form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <partial name="_RandevuFormIcerigi" model="Model" />
+        </div>
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-vet px-4 fw-semibold">Değişiklikleri Kaydet</button>
-                        <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">İptal</a>
+        <div class="col-lg-4">
+            <div class="randevu-ozet-bileti">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge rozet-kehribar px-3 py-1">KAYIT #@Model.Id</span>
+                    <span class="small opacity-75">Güncelleme</span>
+                </div>
+                <h5 class="fw-bold mb-1" id="ozetHizmetAdi">Hizmet Seçilmedi</h5>
+                <div class="small opacity-75" id="ozetHekimAdi">Hekim ve saat kuşağı seçiniz</div>
+
+                <div class="bilet-kesikli-cizgi"></div>
+
+                <div class="vstack gap-2 small">
+                    <div class="d-flex justify-content-between">
+                        <span class="opacity-75">Evcil Dost:</span>
+                        <strong id="ozetHayvanAdi">-</strong>
                     </div>
-                </form>
+                    <div class="d-flex justify-content-between">
+                        <span class="opacity-75">Tarih &amp; Saat:</span>
+                        <strong id="ozetTarihSaat">-</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="opacity-75">İşlem Süresi:</span>
+                        <strong id="ozetSure">-</strong>
+                    </div>
+                    <div class="d-flex justify-content-between fs-6 pt-2 border-top border-light border-opacity-25">
+                        <span>İşlem Ücreti:</span>
+                        <strong style="color: #fde68a;" id="ozetUcret">0,00 ₺</strong>
+                    </div>
+                </div>
+
+                <div class="bilet-kesikli-cizgi"></div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-kehribar py-2">
+                        DEĞİŞİKLİKLERİ KAYDET
+                    </button>
+                    <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-light rounded-pill btn-sm">Vazgeç</a>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <partial name="_RandevuFormScript" model="Model.Id" />
 }
-

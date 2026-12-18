@@ -1,6 +1,6 @@
 ﻿@model AnaSayfaGorunumModeli
 @{
-    ViewData["Title"] = "Ana Sayfa";
+    ViewData["Title"] = "Keşfet";
     var simdiSaat = TimeOnly.FromDateTime(DateTime.Now);
     var aktifSehirler = Model.OneCikanKlinikler
         .Select(k => KonumYardimcisi.SehirCikar(k.Adres))
@@ -9,85 +9,91 @@
         .ToList();
 }
 
-<section class="hero-bolumu position-relative overflow-hidden p-4 p-md-5 mb-4 shadow">
-    <div class="hero-pati-izleri" aria-hidden="true">
-        <svg class="pati-iz iz-1" viewBox="0 0 24 24" fill="currentColor"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><circle cx="19" cy="12" r="1.7"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
-        <svg class="pati-iz iz-2" viewBox="0 0 24 24" fill="currentColor"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><circle cx="19" cy="12" r="1.7"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
-        <svg class="pati-iz iz-3" viewBox="0 0 24 24" fill="currentColor"><circle cx="7.5" cy="8" r="2"/><circle cx="12" cy="6" r="2.1"/><circle cx="16.5" cy="8" r="2"/><circle cx="19" cy="12" r="1.7"/><path d="M12 11c-2.8 0-5 2.1-5 4.6 0 1.7 1.3 3 3 3 .9 0 1.4-.3 2-.3s1.1.3 2 .3c1.7 0 3-1.3 3-3 0-2.5-2.2-4.6-5-4.6z"/></svg>
+<section class="doga-sahne-bolumu position-relative overflow-hidden p-4 p-md-5 mb-4">
+    <div class="doga-yaprak-arka-plan" aria-hidden="true">
+        <svg viewBox="0 0 900 420" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;opacity:0.16;">
+            <path d="M0,340 Q220,270 460,330 T900,295 L900,420 L0,420 Z" fill="#1e2b12"/>
+            <path d="M0,380 Q280,320 560,365 T900,340 L900,420 L0,420 Z" fill="#f39a36" opacity="0.35"/>
+            <g stroke="#e9f5d8" stroke-width="2" fill="none" opacity="0.55">
+                <path d="M780,30 C720,95 700,190 730,290"/>
+                <path d="M748,80 C710,78 684,96 672,122"/>
+                <path d="M732,135 C772,126 802,140 818,166"/>
+                <path d="M722,190 C684,192 660,212 648,238"/>
+                <path d="M845,70 C800,135 790,220 812,310"/>
+            </g>
+        </svg>
     </div>
 
     <div class="row align-items-center g-4 position-relative">
         <div class="col-lg-7">
-            <span class="hero-rozet d-inline-flex align-items-center gap-2 mb-3 px-3 py-2 rounded-pill">
-                <span class="canli-nokta"></span>
-                Çoklu Klinik &bull; Çakışmasız Randevu &bull; Aşı Hatırlatma &bull; MCP
+            <span class="doga-rozet mb-3">
+                Veteriner Sağlık Ağı &bull; @Model.AktifKlinikSayisi Klinik &bull; Online Randevu
             </span>
-            <h1 class="display-6 fw-extrabold mb-3">
-                Patili Dostlarınız İçin Akıllı Klinik ve Randevu Platformu
+            <h1 class="display-5 fw-extrabold mb-3" style="line-height: 1.12;">
+                Kanatlıdan Kedi ve Köpeğe Tüm Canlılar İçin Doğal Sağlık Ekosistemi
             </h1>
-            <p class="lead mb-4 opacity-90" style="font-size: 1.05rem;">
-                Şehrinizdeki veteriner kliniklerini filtreleyin, uzman hekimlerin müsait saatlerinden anında randevu alın
-                ve yaklaşan aşı bildirimlerini kaçırmayın.
+            <p class="mb-4 opacity-90" style="font-size: 1.04rem; max-width: 600px;">
+                Kuş, tavşan, kedi ve köpek dostlarınızın koruyucu aşı defterini tutun, uzman polikliniklerden
+                süre kontrollü randevu planlayın ve dijital asistan (MCP) ile sağlık kayıtlarına anında ulaşın.
             </p>
-            <div class="d-flex flex-wrap gap-2 mb-4">
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
                     {
-                        <a asp-controller="Randevular" asp-action="Olustur" class="btn btn-light text-dark fw-bold px-4 shadow-sm">
-                            + Hemen Randevu Al
+                        <a asp-controller="Randevular" asp-action="Olustur" class="btn btn-kehribar px-4 py-2">
+                            + YENİ RANDEVU PLANLA
                         </a>
                     }
-                    <a asp-controller="Randevular" asp-action="Index" class="btn btn-outline-light fw-semibold px-4">
-                        Randevularım
+                    <a asp-controller="Randevular" asp-action="Index" class="btn btn-outline-light rounded-pill fw-bold px-4 py-2">
+                        Randevu Takvimim
                     </a>
-                    <a asp-controller="Hesap" asp-action="Profil" class="btn btn-outline-light px-3">
+                    <a asp-controller="Hesap" asp-action="Profil" class="btn btn-outline-light rounded-pill px-3 py-2">
                         MCP Anahtarım
                     </a>
                 }
                 else
                 {
-                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-light text-dark fw-bold px-4 shadow-sm">
-                        Ücretsiz Kayıt Ol
+                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-kehribar px-4 py-2">
+                        HEMEN KAYIT OL
                     </a>
-                    <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-light fw-semibold px-4">
-                        Giriş Yap
+                    <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-light rounded-pill fw-bold px-4 py-2">
+                        Oturum Aç
                     </a>
                 }
             </div>
 
-            <div class="row g-2 text-center text-sm-start">
-                <div class="col-4">
-                    <div class="istatistik-kutusu p-2 px-3 rounded-3">
-                        <div class="fs-4 fw-bold">@Model.AktifKlinikSayisi</div>
-                        <div class="small opacity-90">Aktif Klinik</div>
-                    </div>
+            <div class="d-flex flex-wrap gap-4 pt-2 border-top border-light border-opacity-25">
+                <div>
+                    <div class="h3 fw-extrabold mb-0" style="color: #fde68a;">@Model.AktifKlinikSayisi</div>
+                    <div class="small opacity-85">Bölgesel Merkez</div>
                 </div>
-                <div class="col-4">
-                    <div class="istatistik-kutusu p-2 px-3 rounded-3">
-                        <div class="fs-4 fw-bold">@Model.AktifHizmetSayisi</div>
-                        <div class="small opacity-90">Klinik Hizmeti</div>
-                    </div>
+                <div>
+                    <div class="h3 fw-extrabold mb-0" style="color: #fde68a;">@Model.AktifHizmetSayisi</div>
+                    <div class="small opacity-85">Poliklinik Hizmeti</div>
                 </div>
-                <div class="col-4">
-                    <div class="istatistik-kutusu p-2 px-3 rounded-3">
-                        <div class="fs-4 fw-bold">@Model.AktifVeterinerSayisi</div>
-                        <div class="small opacity-90">Uzman Hekim</div>
-                    </div>
+                <div>
+                    <div class="h3 fw-extrabold mb-0" style="color: #fde68a;">@Model.AktifVeterinerSayisi</div>
+                    <div class="small opacity-85">Uzman Veteriner</div>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-5">
-            <div class="hero-arama-karti bg-white text-dark rounded-4 p-4 shadow-lg">
+            <div class="doga-arama-paneli p-4">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h6 class="fw-bold mb-0">Hızlı Hekim &amp; Klinik Arama</h6>
-                    <span class="badge bg-teal-yumusak">Canlı Filtre</span>
+                    <div>
+                        <span class="ust-etiket mb-0">Hızlı Rehber</span>
+                        <h5 class="fw-bold mb-0">Uzman &amp; Poliklinik Bul</h5>
+                    </div>
+                    <span class="badge bg-teal-yumusak rounded-pill px-3">Canlı Arama</span>
                 </div>
+
                 <form method="get" asp-controller="Veterinerler" asp-action="Index" class="vstack gap-2">
                     <div>
-                        <label class="form-label small fw-semibold text-secondary mb-1">Şehir Seçin</label>
-                        <select name="sehir" class="form-select form-select-sm">
+                        <label class="form-label small fw-bold text-secondary mb-1">Şehir / Bölge</label>
+                        <select name="sehir" class="form-select">
                             <option value="">Tüm Şehirler</option>
                             @foreach (var s in aktifSehirler)
                             {
@@ -96,80 +102,84 @@
                         </select>
                     </div>
                     <div>
-                        <label class="form-label small fw-semibold text-secondary mb-1">Uzmanlık veya Hekim Adı</label>
-                        <input type="text" name="uzmanlik" class="form-control form-control-sm"
-                               placeholder="Örn: Cerrahi, Dermatoloji, Egzotik..." />
+                        <label class="form-label small fw-bold text-secondary mb-1">Branş veya Hekim Adı</label>
+                        <input type="text" name="uzmanlik" class="form-control"
+                               placeholder="Örn: Kanatlı, Egzotik, Cerrahi, Dermatoloji..." />
                     </div>
-                    <button type="submit" class="btn btn-vet btn-sm fw-semibold py-2 mt-1">
-                        Uygun Hekimleri Listele &rarr;
+                    <button type="submit" class="btn btn-vet py-2 mt-2">
+                        HEKİMLERİ KEŞFET &rarr;
                     </button>
                 </form>
-
-                <div class="pt-3 mt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small">
-                    <span class="text-muted">Popüler:</span>
-                    <div class="d-flex flex-wrap gap-1">
-                        <a asp-controller="Veterinerler" asp-action="Index" asp-route-uzmanlik="Cerrahi" class="filtre-cipi">Cerrahi</a>
-                        <a asp-controller="Veterinerler" asp-action="Index" asp-route-uzmanlik="Dermatoloji" class="filtre-cipi">Dermatoloji</a>
-                        <a asp-controller="Klinikler" asp-action="Index" asp-route-sadeceAcik="true" class="filtre-cipi">Şu An Açık</a>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
 </section>
 
-<div class="row g-4 mb-5">
-    <div class="col-md-4">
-        <div class="card ozellik-karti shadow-sm h-100">
-            <div class="card-body p-4">
-                <div class="ozellik-ikonu mb-3">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-                </div>
-                <h5 class="card-title fw-bold text-dark">Şehir &amp; Klinik Filtreleme</h5>
-                <p class="card-text text-muted small mb-0">
-                    Farklı şehirlerdeki klinikleri anlık açık/kapalı durumları, çalışma saatleri ve hizmet ücretleriyle karşılaştırın.
-                </p>
-            </div>
+<section class="mb-5 pt-2">
+    <div class="doga-ayirici-cizgi"></div>
+    <div class="kategori-kapsul-cubugu mb-4">
+        <a asp-controller="Klinikler" asp-action="Index" class="kategori-kapsulu aktif">Genel Bakış</a>
+        <a asp-controller="Veterinerler" asp-action="Index" asp-route-uzmanlik="Kanatlı" class="kategori-kapsulu">Kanatlı &amp; Egzotik</a>
+        <a asp-controller="Veterinerler" asp-action="Index" asp-route-uzmanlik="Cerrahi" class="kategori-kapsulu">Cerrahi &amp; Tedavi</a>
+        <a asp-controller="Klinikler" asp-action="Index" asp-route-sadeceAcik="true" class="kategori-kapsulu">Şu An Açık Merkezler</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+            <a asp-controller="Klinikler" asp-action="Index" class="habitat-karti tema-orman">
+                <svg class="habitat-illustrasyon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M12 2L4 9h3v11h10V9h3L12 2z"/><path d="M10 20v-5h4v5"/>
+                </svg>
+                <div class="habitat-etiket">Bölgesel Şubeler</div>
+                <div class="habitat-baslik">Çoklu Poliklinik ve Şehir Ağı</div>
+                <p class="small mb-0 opacity-85">Sakarya ve Kocaeli merkezlerimizi çalışma saatleri ve açık/kapalı durumlarıyla inceleyin.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a asp-controller="Veterinerler" asp-action="Index" class="habitat-karti tema-kanatli">
+                <svg class="habitat-illustrasyon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M11.5 5.2C7.4 5.2 4.5 8.3 4.5 12.6V19.2H15.2C17.2 19.2 18.4 17.7 18.4 15.5V12.8C18.4 8.4 15.5 5.2 11.5 5.2Z"/>
+                    <path d="M18.3 11.2L22 12.8L18.3 14.6"/><circle cx="13.2" cy="10.8" r="1.2" fill="currentColor"/>
+                </svg>
+                <div class="habitat-etiket">Tüm Türler</div>
+                <div class="habitat-baslik">Kuş, Egzotik, Kedi &amp; Köpek Uzmanlığı</div>
+                <p class="small mb-0 opacity-85">Kanatlı sağlığından dermatolojiye kadar branşlaşmış veteriner hekim kadrosu.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a asp-controller="Hizmetler" asp-action="Index" class="habitat-karti tema-savana">
+                <svg class="habitat-illustrasyon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>
+                </svg>
+                <div class="habitat-etiket">Çakışmasız Planlama</div>
+                <div class="habitat-baslik">Sabah, Öğle &amp; Akşam Saat Seçimi</div>
+                <p class="small mb-0 opacity-85">Hizmet süresine göre otomatik hesaplanan zaman kuşaklarından anında randevu alın.</p>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a asp-controller="Hesap" asp-action="Profil" class="habitat-karti tema-asi">
+                <svg class="habitat-illustrasyon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/>
+                    <circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/>
+                </svg>
+                <div class="habitat-etiket">Yapay Zekâ &amp; Takip</div>
+                <div class="habitat-baslik">Aşı Defteri ve MCP Akıllı Köprüsü</div>
+                <p class="small mb-0 opacity-85">Yaklaşan aşı uyarılarını bildirim çanından izleyin veya yapay zekâ asistanınıza bağlayın.</p>
+            </a>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card ozellik-karti shadow-sm h-100">
-            <div class="card-body p-4">
-                <div class="ozellik-ikonu mb-3">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                </div>
-                <h5 class="card-title fw-bold text-dark">Süre Duyarlı Randevu Motoru</h5>
-                <p class="card-text text-muted small mb-0">
-                    Hekim müsaitliği ve hizmet süresi otomatik hesaplanarak çakışmasız boş saat dilimleri tek tıkla sunulur.
-                </p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card ozellik-karti shadow-sm h-100">
-            <div class="card-body p-4">
-                <div class="ozellik-ikonu mb-3">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                </div>
-                <h5 class="card-title fw-bold text-dark">Aşı Bildirimleri &amp; MCP</h5>
-                <p class="card-text text-muted small mb-0">
-                    Yaklaşan aşıları üst bildirim merkezinden takip edin veya kişisel MCP anahtarınızla yapay zekâ asistanınıza bağlayın.
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
+</section>
 
 @if (Model.OneCikanKlinikler.Any())
 {
     <section class="mb-5">
         <div class="d-flex justify-content-between align-items-end mb-3">
             <div>
-                <span class="ust-etiket">Şubeler &amp; Merkezler</span>
-                <h4 class="fw-bold mb-0">Aktif Kliniklerimiz</h4>
+                <span class="ust-etiket">Sağlık Merkezleri</span>
+                <h3 class="fw-bold mb-0">Hizmet Veren Polikliniklerimiz</h3>
             </div>
-            <a asp-controller="Klinikler" asp-action="Index" class="btn btn-outline-vet btn-sm">
-                Tümünü Filtrele &rarr;
+            <a asp-controller="Klinikler" asp-action="Index" class="btn btn-outline-vet btn-sm px-3">
+                Tüm Merkezler &rarr;
             </a>
         </div>
 
@@ -197,7 +207,7 @@
                                     <strong>@klinik.Veterinerler.Count(v => v.AktifMi)</strong> hekim
                                 </span>
                                 <a asp-controller="Klinikler" asp-action="Detay" asp-route-id="@klinik.Id"
-                                   class="btn btn-sm btn-vet">İncele</a>
+                                   class="btn btn-sm btn-vet px-3">Detay</a>
                             </div>
                         </div>
                     </div>
@@ -212,11 +222,11 @@
     <section class="mb-5">
         <div class="d-flex justify-content-between align-items-end mb-3">
             <div>
-                <span class="ust-etiket">Şeffaf Süre &amp; Ücret</span>
-                <h4 class="fw-bold mb-0">Öne Çıkan Klinik Hizmetleri</h4>
+                <span class="ust-etiket">Koruyucu &amp; Tedavi Edici</span>
+                <h3 class="fw-bold mb-0">Seçili Poliklinik Hizmetleri</h3>
             </div>
-            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-vet btn-sm">
-                Tüm Hizmetler &rarr;
+            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-vet btn-sm px-3">
+                Fiyat Listesi &rarr;
             </a>
         </div>
 
@@ -228,7 +238,7 @@
                         <div class="card-body d-flex flex-column p-4">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                                 <h6 class="fw-bold mb-0">@hizmet.Ad</h6>
-                                <span class="badge bg-teal-yumusak fs-6 fw-bold">
+                                <span class="badge bg-teal-yumusak rounded-pill px-3 py-1">
                                     @hizmet.Ucret.ToString("N0") ₺
                                 </span>
                             </div>
@@ -243,14 +253,14 @@
                                 @if (User.Identity?.IsAuthenticated == true && (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin)))
                                 {
                                     <a asp-controller="Randevular" asp-action="Olustur" class="btn btn-sm btn-outline-vet w-100">
-                                        Bu Hizmet İçin Randevu Al
+                                        Randevu Planla
                                     </a>
                                 }
                                 else
                                 {
                                     <a asp-controller="Hizmetler" asp-action="Index" asp-route-klinikId="@hizmet.KlinikId"
-                                       class="btn btn-sm btn-outline-secondary w-100">
-                                        Klinik Hizmetlerini Gör
+                                       class="btn btn-sm btn-outline-vet w-100">
+                                        Merkez Hizmetlerini Gör
                                     </a>
                                 }
                             </div>
@@ -267,11 +277,11 @@
     <section class="mb-2">
         <div class="d-flex justify-content-between align-items-end mb-3">
             <div>
-                <span class="ust-etiket">Deneyimli Hekimler</span>
-                <h4 class="fw-bold mb-0">Uzman Veteriner Kadromuz</h4>
+                <span class="ust-etiket">Akademik &amp; Klinik Deneyim</span>
+                <h3 class="fw-bold mb-0">Uzman Veteriner Hekimlerimiz</h3>
             </div>
-            <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-vet btn-sm">
-                Tüm Hekimler &rarr;
+            <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-vet btn-sm px-3">
+                Tüm Kadro &rarr;
             </a>
         </div>
 
@@ -299,15 +309,15 @@
                             <div class="mb-3">
                                 @foreach (var uz in hekim.UzmanlikAlanlari.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                                 {
-                                    <span class="badge bg-teal-yumusak me-1 mb-1">@uz</span>
+                                    <span class="badge bg-teal-yumusak rounded-pill me-1 mb-1">@uz</span>
                                 }
                             </div>
                             <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
                                 <span class="small text-muted">
-                                    <strong>@hekim.VeterinerHizmetleri.Count</strong> hizmet yetkinliği
+                                    <strong>@hekim.VeterinerHizmetleri.Count</strong> işlem yetkinliği
                                 </span>
                                 <a asp-controller="Veterinerler" asp-action="Detay" asp-route-id="@hekim.Id"
-                                   class="btn btn-sm btn-outline-vet">Profil &amp; Saatler</a>
+                                   class="btn btn-sm btn-outline-vet px-3">Takvim &amp; Özgeçmiş</a>
                             </div>
                         </div>
                     </div>

@@ -1,12 +1,15 @@
 :root {
-  --vet-birincil: #0f766e;
-  --vet-birincil-koyu: #0b4f4a;
-  --vet-orta: #0d9488;
-  --vet-vurgu: #14b8a6;
-  --vet-yumusak: #ccfbf1;
-  --vet-yuzey: #f4f7f9;
-  --vet-metin: #0f172a;
-  --vet-kenar: #e2e8f0;
+  /* Planet Zoo 2 ilhamli dogal adaçayi-yosun yesili, savana parşömen kremi ve gun batimi kehribar paleti */
+  --vet-birincil: #556f3b;
+  --vet-birincil-koyu: #374a24;
+  --vet-orta: #6a874c;
+  --vet-vurgu: #f39a36;
+  --vet-vurgu-koyu: #d47a17;
+  --vet-yumusak: #eef3e6;
+  --vet-yuzey: #f4ede0;
+  --vet-kart: #fffdf8;
+  --vet-metin: #232b1c;
+  --vet-kenar: #e2d8c3;
 }
 
 html {
@@ -17,15 +20,18 @@ html {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--vet-yuzey);
-  background-image:
-    radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.07) 0px, transparent 45%),
-    radial-gradient(at 100% 0%, rgba(15, 118, 110, 0.06) 0px, transparent 45%);
+  /* Planet Zoo 2 arka planindaki gibi cok hafif organik savana / doga kontur dokusu */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%238c7b5b' stroke-width='1.2' stroke-opacity='0.07'%3E%3Cpath d='M18 12 L68 8 L88 46 L52 78 L12 58 Z'/%3E%3Cpath d='M102 14 L162 22 L170 72 L124 88 L96 52 Z'/%3E%3Cpath d='M24 96 L82 92 L98 142 L46 168 L14 138 Z'/%3E%3Cpath d='M114 104 L168 96 L164 158 L112 166 Z'/%3E%3C/g%3E%3C/svg%3E");
   color: var(--vet-metin);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, .marka-baslik, .habitat-baslik {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
 }
 
 main {
@@ -44,7 +50,7 @@ main {
   left: 0;
   height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, #2dd4bf, #fef08a, #14b8a6);
+  background: linear-gradient(90deg, #f39a36, #fde68a, #84a95c);
   z-index: 2000;
   opacity: 0;
   pointer-events: none;
@@ -59,21 +65,35 @@ main {
   position: absolute;
   right: -8px;
   top: -5px;
-  color: #99f6e4;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  color: #fde68a;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
 }
 
-/* Ust Bar & Pati Marka Logosu */
+/* Planet Zoo 2 Tarzi Organik Yosun Yesili Ust Bar */
 .ust-bar-sarici {
-  background: linear-gradient(120deg, #073b37 0%, #0f766e 55%, #0d9488 100%);
-  box-shadow: 0 8px 26px rgba(7, 59, 55, 0.18);
+  background: linear-gradient(180deg, #68834a 0%, #56703c 100%);
   z-index: 1030;
+  position: sticky;
+  top: 0;
+  filter: drop-shadow(0 6px 16px rgba(42, 56, 26, 0.16));
+}
+
+.organik-kenar-svg {
+  line-height: 0;
+  margin-bottom: -10px;
+  pointer-events: none;
+}
+
+.organik-kenar-svg svg {
+  display: block;
+  width: 100%;
+  height: 11px;
 }
 
 .navbar-vet {
   background: transparent;
-  padding-top: 0.5rem;
-  padding-bottom: 0.35rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.4rem;
 }
 
 .marka-baglantisi {
@@ -81,18 +101,19 @@ main {
 }
 
 .marka-pati-kutusu {
-  width: 39px;
-  height: 39px;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #ffffff 0%, #ccfbf1 100%);
-  color: var(--vet-birincil-koyu);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 #ffffff;
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #364823;
+  border: 2px solid rgba(253, 230, 138, 0.45);
+  color: #fef3c7;
+  box-shadow: 0 3px 10px rgba(24, 34, 14, 0.25);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease;
 }
 
 .marka-baglantisi:hover .marka-pati-kutusu {
   transform: rotate(-10deg) scale(1.07);
-  box-shadow: 0 6px 16px rgba(20, 184, 166, 0.38);
+  border-color: #f39a36;
 }
 
 .marka-baglantisi:hover .pati-parmak {
@@ -105,33 +126,53 @@ main {
 
 .marka-baslik {
   font-weight: 800;
-  font-size: 1.08rem;
-  letter-spacing: -0.3px;
-  color: #ffffff;
+  font-size: 1.18rem;
+  letter-spacing: 0.04em;
+  color: #fdf8ee;
+}
+
+.marka-vurgu {
+  color: #f9b858;
 }
 
 .marka-alt-baslik {
-  font-size: 0.66rem;
-  font-weight: 500;
-  color: rgba(204, 251, 241, 0.85);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(253, 248, 238, 0.78);
   margin-top: 2px;
 }
 
-/* Temiz, Tek Satir, Kaymasiz Ust Menu Baglantilari */
+/* Planet Zoo 2 Tarzi Kalin Takip Aralikli Menu Kapsulleri */
 .navbar-vet .menu-baglantisi {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.36rem;
+  gap: 0.34rem;
   white-space: nowrap;
-  height: 36px;
-  color: rgba(255, 255, 255, 0.86) !important;
-  font-weight: 500;
-  font-size: 0.89rem;
-  padding: 0 0.78rem !important;
-  border-radius: 0.58rem;
+  height: 35px;
+  color: #f8f3e6 !important;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 0.79rem;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  padding: 0 0.82rem !important;
+  border-radius: 999px;
   border: 1px solid transparent;
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.navbar-vet .menu-baglantisi:hover {
+  color: #ffffff !important;
+  background-color: rgba(43, 59, 27, 0.42);
+}
+
+.navbar-vet .menu-baglantisi.aktif-menu {
+  color: #fef9ec !important;
+  background-color: #354722;
+  border-color: rgba(254, 243, 199, 0.22);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.22);
 }
 
 .menu-pati {
@@ -139,7 +180,7 @@ main {
   height: 13px;
   opacity: 0;
   margin-left: -13px;
-  color: #99f6e4;
+  color: #f9b858;
   flex-shrink: 0;
   transform: scale(0.45) rotate(-20deg);
   transition: opacity 0.2s ease,
@@ -154,69 +195,37 @@ main {
   transform: scale(1) rotate(-8deg);
 }
 
-.navbar-vet .menu-baglantisi:hover {
-  color: #ffffff !important;
-  background-color: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-.navbar-vet .menu-baglantisi.aktif-menu {
-  color: #ffffff !important;
-  font-weight: 700;
-  background-color: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-/* Sag Taraf Yonetim / Hekim / Hesap Kapsulleri */
-.yonetim-kapsulu {
+/* Planet Zoo 2 "SIMDI SATIN AL" Tarzi Kehribar-Turuncu Ust Aksiyon Butonu */
+.btn-kehribar-ust {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
+  justify-content: center;
   white-space: nowrap;
   height: 36px;
-  padding: 0 0.8rem !important;
-  border-radius: 0.6rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #fef08a !important;
-  background: rgba(250, 204, 21, 0.14);
-  border: 1px solid rgba(250, 204, 21, 0.32);
-  transition: background-color 0.18s ease, transform 0.18s ease;
+  padding: 0 1rem !important;
+  border-radius: 999px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #f8ab4c 0%, #ed8f28 100%);
+  color: #261807 !important;
+  border: 2px solid #c97113;
+  box-shadow: 0 3px 0 #9f560b, 0 4px 10px rgba(0, 0, 0, 0.16);
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.yonetim-kapsulu:hover,
-.yonetim-kapsulu.aktif-yonetim {
-  background: rgba(250, 204, 21, 0.26);
-  color: #ffffff !important;
-}
-
-.hekim-kapsulu {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  white-space: nowrap;
-  height: 36px;
-  padding: 0 0.8rem !important;
-  border-radius: 0.6rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #bae6fd !important;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  transition: background-color 0.18s ease;
-}
-
-.hekim-kapsulu:hover,
-.hekim-kapsulu.aktif-hekim {
-  background: rgba(56, 189, 248, 0.28);
-  color: #ffffff !important;
+.btn-kehribar-ust:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  color: #1c1104 !important;
 }
 
 /* Menu Alti Yuruyen Pati Izi Seridi */
 .pati-yuruyus-kusagi {
-  background: rgba(5, 42, 39, 0.28);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #3a4e26;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
   height: 19px;
   overflow: hidden;
 }
@@ -231,35 +240,35 @@ main {
   position: absolute;
   width: 12px;
   height: 12px;
-  color: rgba(255, 255, 255, 0.1);
+  color: rgba(253, 248, 238, 0.11);
   transform: translateX(-50%) rotate(var(--adim-aci, 90deg)) scale(0.76);
   transition: color 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
 }
 
 .yuruyen-pati-adimi.acik-adim {
-  color: rgba(153, 246, 228, 0.85);
+  color: rgba(253, 230, 138, 0.82);
   transform: translateX(-50%) rotate(var(--adim-aci, 90deg)) scale(0.95);
 }
 
 .yuruyen-pati-adimi.son-adim {
-  color: #fef08a;
-  transform: translateX(-50%) rotate(var(--adim-aci, 90deg)) scale(1.16);
-  filter: drop-shadow(0 0 5px rgba(254, 240, 138, 0.6));
+  color: #f6a23a;
+  transform: translateX(-50%) rotate(var(--adim-aci, 90deg)) scale(1.18);
+  filter: drop-shadow(0 0 5px rgba(246, 162, 58, 0.7));
 }
 
 /* Bildirim Cani & Pati Seklinde Sayac Rozeti */
 .bildirim-butonu {
   width: 37px;
   height: 36px;
-  border-radius: 0.6rem;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #ffffff !important;
+  border-radius: 50%;
+  background: #384b24;
+  border: 1px solid rgba(253, 248, 238, 0.22);
+  color: #fdf8ee !important;
   transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
 .bildirim-butonu:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: #2c3c1c;
   transform: translateY(-1px);
 }
 
@@ -271,23 +280,23 @@ main {
 .bildirim-pati-sayac {
   position: absolute;
   top: -9px;
-  right: -10px;
+  right: -9px;
   line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 .bildirim-pati-sayac .pati-rozet-dolgu {
-  fill: #fbbf24;
-  stroke: #073b37;
-  stroke-width: 1.5px;
+  fill: #f59e0b;
+  stroke: #2e3e1d;
+  stroke-width: 1.6px;
 }
 
 .bildirim-pati-sayac .pati-rozet-yazi {
-  fill: #0f172a;
+  fill: #1f1406;
   font-size: 11px;
   font-weight: 800;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Outfit', sans-serif;
 }
 
 .bildirim-pati-sayac.acil {
@@ -295,8 +304,8 @@ main {
 }
 
 .bildirim-pati-sayac.acil .pati-rozet-dolgu {
-  fill: #fb7185;
-  stroke: #073b37;
+  fill: #e05d36;
+  stroke: #2e3e1d;
 }
 
 .bildirim-pati-sayac.acil .pati-rozet-yazi {
@@ -304,9 +313,11 @@ main {
 }
 
 .bildirim-paneli {
-  width: 350px;
+  width: 355px;
   max-width: calc(100vw - 24px);
-  border-radius: 1rem;
+  background: var(--vet-kart);
+  border: 1px solid var(--vet-kenar) !important;
+  border-radius: 1.1rem;
   overflow: hidden;
   animation: panelAcilis 0.2s ease-out;
 }
@@ -321,7 +332,7 @@ main {
 }
 
 .bildirim-ogesi:hover {
-  background-color: #f0fdfa;
+  background-color: #f6f1e4;
 }
 
 .bildirim-nokta {
@@ -334,35 +345,35 @@ main {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #f0fdfa;
+  background: var(--vet-yumusak);
   color: var(--vet-birincil);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Kullanici Acilir Kapsulu & Giris Butonlari */
+/* Kullanici Kapsulu & Rozetler */
 .kullanici-kapsulu {
   white-space: nowrap;
   height: 36px;
-  padding: 0 0.68rem 0 0.4rem !important;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0 0.72rem 0 0.38rem !important;
+  background: #384b24;
+  border: 1px solid rgba(253, 248, 238, 0.22);
   border-radius: 999px;
-  color: #ffffff !important;
+  color: #fdf8ee !important;
   transition: background-color 0.18s ease;
 }
 
 .kullanici-kapsulu:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: #2b3a1b;
 }
 
 .kullanici-harf {
   width: 25px;
   height: 25px;
   border-radius: 50%;
-  background: #ccfbf1;
-  color: #073b37;
+  background: #f6a23a;
+  color: #231707;
   font-size: 0.76rem;
   font-weight: 800;
   display: inline-flex;
@@ -370,72 +381,37 @@ main {
   justify-content: center;
 }
 
+.rozet-kehribar {
+  background: #f6a23a;
+  color: #231707;
+}
+
+.rozet-yaprak {
+  background: #d9f0c1;
+  color: #273816;
+}
+
+.rozet-krem {
+  background: #fdf6e7;
+  color: #364723;
+}
+
 .hesap-acilir-menu {
   min-width: 235px;
-  border-radius: 0.95rem;
+  background: var(--vet-kart);
+  border: 1px solid var(--vet-kenar) !important;
+  border-radius: 1rem;
   animation: panelAcilis 0.18s ease-out;
-}
-
-.btn-kayit {
-  white-space: nowrap;
-  background: #ffffff;
-  color: var(--vet-birincil-koyu);
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.btn-kayit:hover {
-  background: #ccfbf1;
-  color: var(--vet-birincil-koyu);
-}
-
-/* Vektorel Hayvan Kafasi Stilleri */
-.hayvan-kafa-ikonu {
-  display: inline-block;
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-
-.tur-etiketi {
-  padding: 0.22rem 0.62rem;
-  border-radius: 999px;
-  background: #f0fdfa;
-  color: #0f766e;
-  border: 1px solid #99f6e4;
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.hayvan-kapak-alani {
-  background: linear-gradient(145deg, #f0fdfa 0%, #e6fffa 100%);
-}
-
-.hayvan-kapak-ikonu {
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  background: #ffffff;
-  color: var(--vet-birincil);
-  border: 1px solid #99f6e4;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
-}
-
-.hayvan-tur-onizleme {
-  color: var(--vet-birincil);
-  display: inline-flex;
-  align-items: center;
 }
 
 /* Ana Butonlar & Linkler */
 .btn-vet {
-  background: linear-gradient(135deg, var(--vet-birincil) 0%, var(--vet-orta) 100%);
-  border: none;
-  color: #ffffff;
-  border-radius: 0.6rem;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+  background: linear-gradient(180deg, #648047 0%, #4d6535 100%);
+  border: 1px solid #3f542a;
+  color: #fdf8ee;
+  font-weight: 700;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(63, 84, 42, 0.22);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
@@ -443,15 +419,32 @@ main {
 .btn-vet:focus {
   filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+  box-shadow: 0 6px 14px rgba(63, 84, 42, 0.3);
   color: #ffffff;
 }
 
+.btn-kehribar {
+  background: linear-gradient(180deg, #f8ab4c 0%, #eb8c24 100%);
+  border: 2px solid #c76f12;
+  color: #241606;
+  font-weight: 800;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #9f560b;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.btn-kehribar:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  color: #190f03;
+}
+
 .btn-outline-vet {
-  color: var(--vet-birincil);
-  border-color: rgba(15, 118, 110, 0.4);
-  border-radius: 0.6rem;
-  font-weight: 600;
+  color: var(--vet-birincil-koyu);
+  border: 1.5px solid rgba(85, 111, 59, 0.45);
+  background: rgba(255, 253, 248, 0.7);
+  border-radius: 999px;
+  font-weight: 700;
   transition: all 0.18s ease;
 }
 
@@ -462,177 +455,244 @@ main {
 }
 
 .link-vet {
-  color: var(--vet-birincil);
-}
-
-.link-vet:hover {
   color: var(--vet-birincil-koyu);
 }
 
+.link-vet:hover {
+  color: var(--vet-vurgu-koyu);
+}
+
 .bg-teal-yumusak {
-  background-color: #e6fffa;
-  color: #0f766e;
-  border: 1px solid #99f6e4;
-  font-weight: 600;
+  background-color: #ecf2e3;
+  color: #3a4f25;
+  border: 1px solid #c8d9b3;
+  font-weight: 700;
 }
 
-/* Hero Bolumu & Dekoratif Pati Izleri */
-.hero-bolumu {
-  background: linear-gradient(130deg, #073b37 0%, #0f766e 52%, #14b8a6 100%);
-  color: #ffffff;
-  border-radius: 1.35rem;
+/* YENI: Planet Zoo 2 Tarzi Botanik / Doga Ana Sayfa Sahnesi (Arka planda pati izi YOK!) */
+.doga-sahne-bolumu {
+  background: linear-gradient(125deg, #2f401f 0%, #486031 54%, #617d44 100%);
+  color: #fdf8ee;
+  border-radius: 1.5rem;
+  border: 2px solid #759157;
+  box-shadow: 0 16px 36px rgba(45, 61, 29, 0.16);
 }
 
-.hero-rozet {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #f0fdfa;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.canli-nokta {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #5eead4;
-  box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.25);
-}
-
-.hero-pati-izleri {
+.doga-yaprak-arka-plan {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
 }
 
-.pati-iz {
+.doga-rozet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(243, 154, 54, 0.18);
+  border: 1px solid rgba(248, 171, 76, 0.45);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.doga-arama-paneli {
+  background: var(--vet-kart);
+  color: var(--vet-metin);
+  border: 2px solid #dcd0b8;
+  border-radius: 1.35rem;
+  box-shadow: 0 14px 30px rgba(25, 34, 15, 0.22);
+}
+
+/* Planet Zoo 2 Orta Kategori KapsulCubugu ve 4'lu Dikey Habitat Kartlari */
+.doga-ayirici-cizgi {
+  width: 180px;
+  height: 4px;
+  border-radius: 999px;
+  background: #779358;
+  margin: 0 auto 1rem auto;
+}
+
+.kategori-kapsul-cubugu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.kategori-kapsulu {
+  padding: 0.38rem 1.05rem;
+  border-radius: 999px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: #7c965c;
+  color: #fdf8ee;
+  border: 1px solid #657e47;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.kategori-kapsulu:hover,
+.kategori-kapsulu.aktif {
+  background: #394c24;
+  color: #fde68a;
+  transform: translateY(-2px);
+}
+
+.habitat-karti {
+  position: relative;
+  min-height: 255px;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.4rem;
+  color: #fdf8ee;
+  text-decoration: none;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 24px rgba(45, 56, 28, 0.14);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.habitat-karti:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 34px rgba(45, 56, 28, 0.22);
+  color: #ffffff;
+}
+
+.habitat-karti.tema-orman {
+  background: linear-gradient(180deg, rgba(88, 122, 62, 0.35) 0%, rgba(33, 49, 21, 0.94) 100%),
+              radial-gradient(circle at 70% 25%, #9ec178 0%, #4b6732 70%);
+}
+
+.habitat-karti.tema-savana {
+  background: linear-gradient(180deg, rgba(217, 138, 43, 0.28) 0%, rgba(66, 42, 15, 0.94) 100%),
+              radial-gradient(circle at 70% 25%, #f5b968 0%, #9b6121 70%);
+}
+
+.habitat-karti.tema-kanatli {
+  background: linear-gradient(180deg, rgba(96, 136, 104, 0.3) 0%, rgba(28, 51, 38, 0.94) 100%),
+              radial-gradient(circle at 70% 25%, #8fc4a0 0%, #3d6b52 70%);
+}
+
+.habitat-karti.tema-asi {
+  background: linear-gradient(180deg, rgba(132, 118, 72, 0.3) 0%, rgba(48, 43, 23, 0.94) 100%),
+              radial-gradient(circle at 70% 25%, #d6c58a 0%, #6e6338 70%);
+}
+
+.habitat-illustrasyon {
   position: absolute;
-  color: rgba(255, 255, 255, 0.06);
+  top: 16px;
+  right: 16px;
+  width: 78px;
+  height: 78px;
+  opacity: 0.26;
+  transition: transform 0.32s ease, opacity 0.32s ease;
 }
 
-.pati-iz.iz-1 {
-  width: 110px;
-  height: 110px;
-  right: 36%;
-  top: -12px;
-  transform: rotate(22deg);
+.habitat-karti:hover .habitat-illustrasyon {
+  transform: scale(1.1) rotate(-5deg);
+  opacity: 0.4;
 }
 
-.pati-iz.iz-2 {
-  width: 80px;
-  height: 80px;
-  right: 42%;
-  bottom: 14px;
-  transform: rotate(-18deg);
+.habitat-etiket {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fde68a;
+  margin-bottom: 0.3rem;
 }
 
-.pati-iz.iz-3 {
-  width: 140px;
-  height: 140px;
-  left: -25px;
-  bottom: -30px;
-  transform: rotate(30deg);
-}
-
-.hero-arama-karti {
-  border: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-.istatistik-kutusu {
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(6px);
+.habitat-baslik {
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.35rem;
 }
 
 /* Kartlar, Filtreler ve Rozetler */
+.card {
+  background-color: var(--vet-kart);
+}
+
 .ust-etiket {
   display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--vet-birincil);
   margin-bottom: 0.15rem;
 }
 
-.ozellik-karti {
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 1.05rem;
-  background: #ffffff;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
-}
-
-.ozellik-karti:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 28px rgba(15, 118, 110, 0.1) !important;
-}
-
-.ozellik-ikonu {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #ccfbf1 0%, #f0fdfa 100%);
-  color: var(--vet-birincil);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
+.ozellik-karti,
 .vitrin-karti {
-  border: 1px solid var(--vet-kenar);
-  border-radius: 1.05rem;
-  background: #ffffff;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.22s ease,
-              border-color 0.22s ease;
+  border: 1.5px solid var(--vet-kenar);
+  border-radius: 1.15rem;
+  background: var(--vet-kart);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.24s ease;
 }
 
+.ozellik-karti:hover,
 .vitrin-karti:hover {
   transform: translateY(-4px);
-  border-color: rgba(15, 118, 110, 0.38);
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08) !important;
+  border-color: #93ad74;
+  box-shadow: 0 14px 26px rgba(56, 72, 34, 0.11) !important;
 }
 
 .filtre-karti {
-  background: #ffffff;
-  border: 1px solid var(--vet-kenar) !important;
+  background: var(--vet-kart);
+  border: 1.5px solid var(--vet-kenar) !important;
 }
 
 .filtre-cipi {
   display: inline-flex;
   align-items: center;
-  padding: 0.24rem 0.72rem;
+  padding: 0.26rem 0.78rem;
   border-radius: 999px;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  color: #475569;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  color: #4a573b;
+  background: #efe8d8;
+  border: 1px solid #d9ceb7;
   transition: all 0.16s ease;
 }
 
 .filtre-cipi:hover {
-  background: #e6fffa;
-  color: var(--vet-birincil);
-  border-color: #99f6e4;
+  background: #e3ecd6;
+  color: var(--vet-birincil-koyu);
+  border-color: #adc491;
 }
 
 .filtre-cipi.aktif {
-  background: var(--vet-birincil);
-  color: #ffffff;
-  border-color: var(--vet-birincil);
+  background: var(--vet-birincil-koyu);
+  color: #fde68a;
+  border-color: var(--vet-birincil-koyu);
 }
 
 .sehir-rozeti {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.58rem;
+  padding: 0.2rem 0.62rem;
   border-radius: 999px;
-  background: #f0fdfa;
-  color: #0f766e;
-  border: 1px solid #99f6e4;
+  background: #eef4e5;
+  color: #3d5227;
+  border: 1px solid #c5d7ad;
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -641,22 +701,22 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.62rem;
+  padding: 0.2rem 0.64rem;
   border-radius: 999px;
   font-size: 0.73rem;
   font-weight: 700;
 }
 
 .durum-kapsulu.acik {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
+  background: #e9f5dc;
+  color: #2f5e1e;
+  border: 1px solid #b7d99c;
 }
 
 .durum-kapsulu.kapali {
-  background: #f8fafc;
-  color: #64748b;
-  border: 1px solid #cbd5e1;
+  background: #f3ede0;
+  color: #706856;
+  border: 1px solid #d8ceb9;
 }
 
 .durum-noktasi {
@@ -667,32 +727,33 @@ main {
 }
 
 .klinik-bilgi-kutusu {
-  background: #f8fafc;
-  border: 1px solid #eef2f7;
+  background: #f8f3e8;
+  border: 1px solid #e7decb;
 }
 
 .hekim-avatar {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
-  color: #ffffff;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #4b6333 0%, #749253 100%);
+  color: #fef9ec;
+  font-family: 'Outfit', sans-serif;
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.2);
+  border: 2px solid #d5e3c3;
 }
 
 .gun-etiketi {
   font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.16rem 0.48rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
   border-radius: 6px;
-  background: #f1f5f9;
-  color: #334155;
-  border: 1px solid #e2e8f0;
+  background: #f3ede0;
+  color: #445036;
+  border: 1px solid #dfd5c0;
 }
 
 .gun-etiketi.secili {
@@ -701,16 +762,203 @@ main {
   border-color: var(--vet-birincil);
 }
 
+/* Vektorel Hayvan Kafasi Stilleri */
+.hayvan-kafa-ikonu {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.tur-etiketi {
+  padding: 0.22rem 0.64rem;
+  border-radius: 999px;
+  background: #eef4e5;
+  color: #3b5025;
+  border: 1px solid #c4d6ac;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.hayvan-kapak-alani {
+  background: linear-gradient(145deg, #eef3e4 0%, #f7efe0 100%);
+}
+
+.hayvan-kapak-ikonu {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--vet-kart);
+  color: var(--vet-birincil-koyu);
+  border: 1.5px solid #c8d8b4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(61, 82, 39, 0.09);
+}
+
+.hayvan-tur-onizleme {
+  color: var(--vet-birincil);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* YENI: Randevu Sabah / Ogle / Aksamustu Kusak Secici & Canli Bilet Ozeti */
+.randevu-adim-karti {
+  background: var(--vet-kart);
+  border: 1.5px solid var(--vet-kenar);
+  border-radius: 1.15rem;
+  padding: 1.25rem;
+}
+
+.adim-numara {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--vet-birincil-koyu);
+  color: #fde68a;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zaman-kusagi-karti {
+  background: #faf5ea;
+  border: 1px solid #e4dac5;
+  border-radius: 0.95rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.kusak-basligi {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #465a30;
+  margin-bottom: 0.55rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.saat-kapsul-izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 0.48rem;
+}
+
+.saat-secim-kapsulu {
+  border: 1.5px solid #d4c8af;
+  background: #fffdf8;
+  color: #2c3820;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 0.86rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  transition: all 0.16s ease;
+}
+
+.saat-secim-kapsulu:hover {
+  border-color: var(--vet-birincil);
+  background: #eef4e5;
+  transform: translateY(-1px);
+}
+
+.saat-secim-kapsulu.secili {
+  background: linear-gradient(180deg, #f8ab4c 0%, #ea8c25 100%);
+  border-color: #c26c11;
+  color: #231605;
+  box-shadow: 0 3px 8px rgba(212, 122, 23, 0.28);
+}
+
+.randevu-ozet-bileti {
+  background: linear-gradient(180deg, #354722 0%, #273518 100%);
+  color: #fdf8ee;
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  position: sticky;
+  top: 96px;
+  border: 2px solid #637e46;
+  box-shadow: 0 14px 28px rgba(35, 48, 21, 0.18);
+}
+
+.bilet-kesikli-cizgi {
+  border-top: 2px dashed rgba(253, 248, 238, 0.22);
+  margin: 1rem 0;
+}
+
+/* YENI: Randevularim Takvim Yapragi Kartlari (Duz tablo yerine) */
+.randevu-takvim-karti {
+  background: var(--vet-kart);
+  border: 1.5px solid var(--vet-kenar);
+  border-radius: 1.1rem;
+  padding: 1rem 1.25rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.randevu-takvim-karti:hover {
+  transform: translateY(-2px);
+  border-color: #9bb47c;
+  box-shadow: 0 10px 22px rgba(54, 71, 34, 0.09);
+}
+
+.takvim-yapragi {
+  width: 68px;
+  min-height: 70px;
+  border-radius: 0.9rem;
+  background: #f5efe0;
+  border: 1.5px solid #dfd3ba;
+  overflow: hidden;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.takvim-ay {
+  background: var(--vet-birincil-koyu);
+  color: #fde68a;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 0;
+}
+
+.takvim-gun {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #263219;
+  padding-top: 4px;
+}
+
+.takvim-saat {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #5b694a;
+}
+
 .asi-uyari-seridi {
-  background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
-  border: 1px solid #fde68a;
+  background: linear-gradient(90deg, #fff8e6 0%, #fdecc8 100%);
+  border: 1.5px solid #f2cc7e;
 }
 
 .uyari-ikonu {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #f59e0b;
+  background: #e88d25;
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -725,19 +973,93 @@ main {
 
 .auth-karti {
   max-width: 480px;
-  border: 0;
-  border-radius: 1.15rem;
+  border: 1.5px solid var(--vet-kenar);
+  border-radius: 1.2rem;
+}
+
+/* Asagi Kaydirma (Scroll-Reveal) Animasyonu */
+.kaydir-goster {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kaydir-goster.gorundu {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Sag Alt Patili Yukari Cik & Okuma Halkasi Butonu */
+.yukari-pati-butonu {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: #354722;
+  color: #fde68a;
+  box-shadow: 0 8px 20px rgba(34, 46, 20, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1040;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.9);
+  transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease, background-color 0.2s ease;
+}
+
+.yukari-pati-butonu.gorunur {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.yukari-pati-butonu:hover {
+  background: #486030;
+  transform: translateY(-3px) scale(1.05);
+}
+
+.ilerleme-halkasi {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.halka-iz {
+  stroke: rgba(253, 248, 238, 0.16);
+}
+
+.halka-dolgu {
+  stroke: #f6a23a;
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.yukari-pati-ikon {
+  position: relative;
+  display: inline-flex;
 }
 
 /* Footer */
 .footer-vet {
-  background-color: #ffffff;
-  border-top: 1px solid var(--vet-kenar);
+  background-color: #ebe2cf;
+  border-top: 1.5px solid #d8ccb3;
+  color: #4b553e;
 }
 
 .footer-pati {
-  color: var(--vet-birincil);
+  color: var(--vet-birincil-koyu);
   display: inline-flex;
+}
+
+.footer-teknoloji {
+  color: #677059;
+  font-weight: 600;
 }
 
 /* Tiklama Patisi Mikro-Animasyonu */
@@ -745,13 +1067,12 @@ main {
   position: fixed;
   width: 16px;
   height: 16px;
-  color: var(--vet-orta);
+  color: var(--vet-birincil);
   pointer-events: none;
   z-index: 9999;
   animation: patiUcus 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Sayfa Giris Animasyonu */
 .sayfa-icerik-animasyonu {
   animation: sayfaAcilis 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -775,7 +1096,7 @@ main {
 
 @keyframes patiUcus {
   0% {
-    opacity: 0.9;
+    opacity: 0.92;
     transform: translate(-50%, -50%) scale(0.55) rotate(var(--pati-aci, -12deg));
   }
   100% {

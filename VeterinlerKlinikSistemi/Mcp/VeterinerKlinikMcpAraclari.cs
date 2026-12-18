@@ -99,7 +99,7 @@ namespace VeterinlerKlinikSistemi.Mcp
         [McpServerTool(Name = "asi_takvimi")]
         [Description("Oturum açmış kullanıcının belirtilen isimdeki evcil hayvanının geçmiş aşı kayıtlarını ve yaklaşan bir sonraki doz tarihlerini döner.")]
         public async Task<string> AsiTakvimiAsync(
-            [Description("Evcil hayvanın adı (ör. Pamuk)")] string hayvanAdi)
+            [Description("Evcil hayvanın adı (ör. Tarçın, Limon, Badem)")] string hayvanAdi)
         {
             var (kullaniciId, yetkiliMi, hata) = AktifKullaniciBilgisiAl();
             if (!yetkiliMi)

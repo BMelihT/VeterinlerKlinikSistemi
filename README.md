@@ -9,7 +9,7 @@
 
 ## 1. Proje Tanıtımı
 
-**PatiKlinik — Veteriner Kliniği Randevu ve Hasta Takip Sistemi**, **ASP.NET Core MVC (.NET 10 LTS)**, **Entity Framework Core (Code First & SQL Server)**, **ASP.NET Core Identity**, **LINQ destekli REST API** ve **Model Context Protocol (MCP)** kullanılarak geliştirilmiş kapsamlı bir klinik yönetim ve hasta takip platformudur.
+**PatiVet — Veteriner Kliniği Randevu ve Hasta Takip Sistemi**, **ASP.NET Core MVC (.NET 10 LTS)**, **Entity Framework Core (Code First & SQL Server)**, **ASP.NET Core Identity**, **LINQ destekli REST API** ve **Model Context Protocol (MCP)** kullanılarak geliştirilmiş kapsamlı bir hayvan sağlığı, aşı ve randevu yönetim platformudur.
 
 Uygulama; birden fazla veteriner kliniğinin çalışma saatleri ve hizmet tanımlamalarını, veteriner hekimlerin uzmanlık alanları ile haftalık müsaitlik takvimlerini, hayvan sahiplerinin evcil hayvan profillerini, aşı takvimlerini, muayene notlarını ve hizmet süresi duyarlı randevu süreçlerini tek merkezden yönetir. Ayrıca kendi işlevlerini dış yapay zekâ asistanlarının güvenli biçimde çağırabileceği yetkilendirilmiş bir **MCP sunucusu (`/mcp`)** olarak sunar.
 
@@ -177,7 +177,7 @@ erDiagram
 1. Depoyu bilgisayarınıza klonlayın ve çözümü Visual Studio veya .NET 10 CLI ile açın.
 2. `appsettings.json` dosyasında yerel SQL Server LocalDB (`VeterinerKlinikDb`) bağlantısı Windows kimlik doğrulamasıyla (`Trusted_Connection=True`, parola içermez) yapılandırılmıştır.
 3. Package Manager Console'da `Update-Database` (veya terminalde `dotnet ef database update`) komutunu çalıştırın.
-4. Uygulamayı başlattığınızda `VeriTohumlayici` örnek klinikleri (Sakarya ve Kocaeli), hizmetleri, veteriner hekimleri, örnek evcil hayvanları (*Pamuk - Van Kedisi*, *Duman - British Shorthair*) ve aşağıdaki hazır kullanıcı hesaplarını otomatik olarak oluşturur:
+4. Uygulamayı başlattığınızda `VeriTohumlayici` örnek sağlık merkezlerini (Sakarya ve Kocaeli), hizmetleri, veteriner hekimleri (*Vet. Hek. Sinan Karahan*, *Vet. Hek. Defne Öztürk*, *Vet. Hek. Burak Çetin*), örnek evcil hayvanları (*Tarçın - Ankara Kedisi*, *Limon - Sultan Papağanı / Kuş*, *Badem - Cavalier King Charles*, *Fındık - Hollanda Lop Tavşanı*) ve aşağıdaki hazır kullanıcı hesaplarını otomatik olarak oluşturur:
 
 | Rol | E-Posta | Şifre | Yetki Özeti |
 | :--- | :--- | :--- | :--- |
@@ -214,14 +214,13 @@ Accept: application/json
   {
     "id": 1,
     "klinikId": 1,
-    "klinikAd": "Pati Dostu Veteriner Kliniği",
-    "adSoyad": "Vet. Hek. Elif Kaya",
-    "uzmanlikAlanlari": "Küçük Hayvan, Dahiliye, Dermatoloji",
+    "klinikAd": "Yeşil Vadi Hayvan Sağlığı Merkezi",
+    "adSoyad": "Vet. Hek. Sinan Karahan",
+    "uzmanlikAlanlari": "Küçük Hayvan, Dahiliye, Koruyucu Hekimlik",
     "verebildigiHizmetler": [
-      "Aşı Uygulaması",
-      "Diş Temizliği",
-      "Genel Muayene",
-      "Tıraş ve Bakım"
+      "Kapsamlı Klinik Muayene",
+      "Koruyucu Aşı ve Parazit Uygulaması",
+      "Ultrasonik Ağız ve Diş Bakımı"
     ]
   }
 ]
@@ -231,7 +230,7 @@ Accept: application/json
 **İstek:**
 ```http
 GET /api/raporlar/hizmet-ciro?klinikId=1 HTTP/1.1
-Host: localhost:5000
+Host: localhost:5057
 Accept: application/json
 ```
 
@@ -240,12 +239,12 @@ Accept: application/json
 [
   {
     "hizmetId": 1,
-    "hizmetAd": "Genel Muayene",
-    "klinikAd": "Pati Dostu Veteriner Kliniği",
-    "birimUcret": 600.00,
+    "hizmetAd": "Kapsamlı Klinik Muayene",
+    "klinikAd": "Yeşil Vadi Hayvan Sağlığı Merkezi",
+    "birimUcret": 650.00,
     "toplamRandevuSayisi": 4,
     "tamamlananRandevuSayisi": 2,
-    "onayliVeTamamlananCiro": 1800.00
+    "onayliVeTamamlananCiro": 1950.00
   }
 ]
 ```
@@ -261,7 +260,7 @@ Uygulama, resmî **`ModelContextProtocol.AspNetCore`** paketi aracılığıyla `
 | Araç Adı | Tür | Parametreler | İşlevi |
 | :--- | :--- | :--- | :--- |
 | `uygun_saatler` | Okuma | `hizmetId`, `tarih` (`yyyy-MM-dd`) | Seçilen hizmetin süresini dikkate alarak o gün müsait olan hekimleri ve boş saat dilimlerini listeler. |
-| `asi_takvimi` | Okuma | `hayvanAdi` (ör. `"Pamuk"`) | Oturum açmış kullanıcının evcil hayvanına ait geçmiş ve yaklaşan aşı kayıtlarını döner. |
+| `asi_takvimi` | Okuma | `hayvanAdi` (ör. `"Tarçın"`, `"Limon"`) | Oturum açmış kullanıcının evcil hayvanına ait geçmiş ve yaklaşan aşı kayıtlarını döner. |
 | `randevu_olustur` | **Veri Yazma** | `evcilHayvanId`, `hizmetId`, `veterinerId`, `tarihSaat` | Sahiplik, müsaitlik ve süre dahil çakışma kontrolü yaparak `Bekliyor` durumunda yeni randevu oluşturur. |
 | `bilgilerim_ve_hizmetler` | Okuma | *(Parametresiz)* | Kullanıcının kayıtlı evcil hayvanlarını, son randevularını ve aktif klinik hizmetlerini ID'leriyle listeler. |
 
@@ -271,26 +270,26 @@ Uygulama, resmî **`ModelContextProtocol.AspNetCore`** paketi aracılığıyla `
 npx @modelcontextprotocol/inspector
 ```
 - **Transport Type:** `Streamable HTTP`
-- **URL:** `http://localhost:<PORT>/mcp`
+- **URL:** `http://localhost:5057/mcp`
 - **Header:** `Authorization: Bearer <Profil_Sayfasindaki_McpApiAnahtari>`
 
-**Örnek `asi_takvimi(hayvanAdi: "Pamuk")` Çıktısı:**
+**Örnek `asi_takvimi(hayvanAdi: "Limon")` Çıktısı:**
 ```json
 {
   "basarili": true,
   "evcilHayvan": {
-    "id": 1,
-    "ad": "Pamuk",
-    "tur": "Kedi",
-    "irk": "Van Kedisi"
+    "id": 2,
+    "ad": "Limon",
+    "tur": "Kuş",
+    "irk": "Sultan Papağanı"
   },
   "yaklasanAsilar": [
     {
-      "asiAdi": "Karma Aşı (FVRCP)",
-      "sonYapildigiTarih": "2026-01-18",
-      "sonrakiDozTarihi": "2027-01-01",
+      "asiAdi": "Kanatlı Polyoma & Parazit Koruma",
+      "sonYapildigiTarih": "2026-07-18",
+      "sonrakiDozTarihi": "2026-12-27",
       "gecikmisMi": false,
-      "notlar": "Yan etki gözlenmedi."
+      "notlar": "Tüy ve gaga kontrolü sağlıklı, koruyucu doz yaklaşıyor."
     }
   ]
 }
@@ -300,7 +299,7 @@ npx @modelcontextprotocol/inspector
 
 ## 6. Uygulama ve MCP Ekran Görüntüleri
 
-### Ana Sayfa, PatiKlinik Vitrini ve Hızlı Hekim Arama
+### Ana Sayfa, PatiVet Vitrini ve Hızlı Uzman Arama
 ![Ana Sayfa ve Hızlı Arama](docs/gorseller/01-anasayfa.png)
 
 ### Şehir ve Açık/Kapalı Durum Filtreli Veteriner Klinikleri
